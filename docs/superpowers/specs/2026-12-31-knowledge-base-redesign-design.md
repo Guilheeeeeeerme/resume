@@ -1,7 +1,7 @@
 # Resume como knowledge base — redesign visual completo
 
 Data: 2026-12-31
-Status: decisões visuais aprovadas pelo Gui via mockups; revisão de builder pendente
+Status: decisões visuais aprovadas pelo Gui via mockups; revisão de builder concluída; aguardando aprovação final do doc
 
 ## 1. Intenção e porquê
 
@@ -111,13 +111,14 @@ Documento único, nesta ordem:
 - EN e PT completos: todo o conteúdo factual, cromo de UI, busca e Engineering Approach.
 - Modelo factual tipado com variantes por idioma; documento canônico PT do Approach em `docs/ENGINEERING_APPROACH.pt-BR.md`.
 - Padrão: **EN** (posicionamento público é English-first); escolha explícita persiste em localStorage; `?lang=` na URL é compartilhável.
-- Tradução PT: fiel aos fatos, natural em pt-BR, sem aportuguesar nomes próprios, URLs ou títulos de cargo aprovados em inglês (os títulos de cargo permanecem em inglês em ambos os idiomas; o restante do texto é traduzido).
+- Tradução PT: fiel aos fatos, natural em pt-BR. **Decisão do Gui (2026-12-31)**: datas e localização são traduzidas no PT (`Set 2026 – Atual`, `Brasil`); a headline `Software Engineer · Agent-Ready Systems` e os títulos de cargo permanecem em inglês em ambos os idiomas (posicionamento aprovado, não texto corrido). Nomes próprios e URLs não se traduzem.
+- Validação bilíngue: as asserções verbatim de fatos aplicam-se por idioma — EN pina `Sep 2026 – Present`, `Apr 2024 – Aug 2026`, `Brazil`; PT pina as equivalentes aprovadas (`Set 2026 – Atual`, `Abr 2024 – Ago 2026`, `Brasil`). Headline e títulos de cargo são pinados em inglês nos dois idiomas.
 
 ### 7.5 Copy
 
 - Edição permitida para tornar os textos mais claros, diretos e orientados a humanos e agentes ("agentic and human oriented"), **sem perder informação**: cada fato, número aprovado, capacidade e nuance do conteúdo atual sobrevive na nova redação.
 - Fatos, cronologia, nomes, URLs e limites de divulgação são imutáveis.
-- As asserções verbatim do `content-validate.mjs` serão atualizadas para a copy aprovada, mantendo as asserções de fatos (datas, headline, URLs, nomes, termos proibidos).
+- **Gate de aprovação (decisão do Gui, 2026-12-31): copy-first.** A reescrita EN, a tradução PT e o `docs/ENGINEERING_APPROACH.pt-BR.md` são produzidos primeiro e apresentados ao Gui para aprovação pessoal **antes** de a UI e as validações fixarem os textos. As asserções verbatim do `content-validate.mjs` só são atualizadas para a copy depois desse aval, mantendo as asserções de fatos por idioma (datas, headline, URLs, nomes, termos proibidos).
 
 ## 8. Decisões aprovadas — Export PDF
 
@@ -126,7 +127,9 @@ Documento único, nesta ordem:
 - **Sem limite fixo de páginas**: quebras inteligentes por bloco (emprego não corta no meio de bullet; cabeçalho de seção não fica órfão). Esperado ~2 páginas, mas o conteúdo manda.
 - **Engineering Approach fica fora do PDF** (decisão anterior preservada).
 - **Todos os fatos entram**: extendedHighlights e o intercâmbio de Regina incluídos; nenhum fato é screen-only além do Approach.
-- Estrutura: cabeçalho (nome, headline, linha de contato) → summary → Experience completa → Projects (nome, tagline, URLs) → Skills (11 grupos) → Education → Languages → rodapé de versão ("Printed on… latest version…").
+- Estrutura: cabeçalho (nome, headline, linha de contato) → summary → destaques (Key Achievements + mostAmazing) → Experience completa → Projects (nome, tagline, **summary condensado**, URLs) → Skills (11 grupos) → Education → Languages → rodapé de versão ("Printed on… latest version…").
+- **Summaries dos projetos entram no PDF** (decisão do builder, 2026-12-31): as capacidades descritas neles não aparecem em nenhum outro lugar do PDF; omiti-las violaria a regra "nenhuma informação se perde". Forma condensada, sem perder capacidade.
+- **Arquitetura de impressão** (decisão do builder, 2026-12-31): componente formal dedicado, renderizado do mesmo modelo factual, oculto na tela (`print-only`); o `print.css` estiliza esse documento e oculta todo o cromo do site. Uma fonte única de conteúdo, sem risco de drift entre tela e papel. O botão Export PDF mantém o mecanismo atual: `window.print()` → "Salvar como PDF" no diálogo do navegador (sem dependência nova).
 - A4 e US Letter; mesmo fluxo Playwright de hoje (`print:a4`, `print:letter`); PDF verificado arquivado em `versions/`.
 - `Key Achievements` e `mostAmazing`: entram no PDF como bloco de destaques após o summary (preservando os fatos; a forma exata é decisão do builder).
 
@@ -145,6 +148,7 @@ Documento único, nesta ordem:
 
 Antes de publicar:
 
+- **Gate copy-first**: Gui aprova pessoalmente a copy EN reescrita, a tradução PT e o `ENGINEERING_APPROACH.pt-BR.md` antes de a UI/validações fixarem os textos (§7.5).
 - `npm ci`, `npm run content:test`, `npm run lint`, `npm run build`, testes unitários (`node --test`).
 - PDFs reais em A4 e Letter, **nos dois idiomas**: sem overflow horizontal, sem cromo interativo, sem Approach, quebras por bloco, todos os fatos presentes.
 - Inspeção visual desktop e mobile, claro e escuro, EN e PT: leitura direta completa, scroll-spy, busca, drawer, âncoras.
@@ -166,6 +170,15 @@ Publicação:
 - Forma exata do bloco Key Achievements no Overview e no PDF.
 - Mecânica do índice bilíngue (dois arquivos vs. estrutura única) e nomes de arquivo.
 - Detalhes do scoring de busca e do índice.
-- Ajustes finos de copy (preservando informação) e a tradução PT.
+- Redação da copy EN e da tradução PT (sujeitas ao gate de aprovação do Gui, §7.5).
 - Espaçamentos, raios e microdetalhes dentro dos tokens aprovados.
 - Estratégia exata de quebra de página por bloco no CSS de impressão.
+
+## 13. Revisão independente do builder (2026-12-31)
+
+Quatro lacunas levantadas, todas resolvidas:
+
+1. **Strings exatas no PT** — decisão do Gui: datas e localização traduzidas (`Set 2026 – Atual`, `Brasil`); headline e títulos de cargo em inglês nos dois idiomas; asserções verbatim por idioma (§7.4).
+2. **Arquitetura do PDF** — decisão do builder: componente formal dedicado renderizado do mesmo modelo factual, oculto na tela; Export mantém `window.print()` → Salvar como PDF (§8).
+3. **Summaries dos projetos no PDF** — decisão do builder: entram condensados, pela regra "nenhuma informação se perde" (§8).
+4. **Aprovação da copy** — decisão do Gui: copy-first com aval pessoal antes de fixar textos e validações (§7.5, §10).
