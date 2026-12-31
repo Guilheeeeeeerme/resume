@@ -74,6 +74,15 @@ export function SearchModal({ lang, open, onClose, onJump }: Props) {
     }
   }, [open])
 
+  // Keep the active option visible while navigating with ↑/↓. Instant
+  // ('nearest', no smooth behavior) so it also respects reduced motion.
+  useEffect(() => {
+    if (!open || results.length === 0) return
+    document
+      .getElementById(`${OPTION_ID}-${activeIndex}`)
+      ?.scrollIntoView({ block: 'nearest' })
+  }, [open, activeIndex, results])
+
   if (!open) return null
 
   const jump = (entry: SearchEntry) => onJump(entry.anchor)

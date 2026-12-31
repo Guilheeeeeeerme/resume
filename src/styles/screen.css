@@ -735,7 +735,13 @@ a {
   font: inherit;
   font-size: 16px;
   padding: 14px 16px;
-  outline: none;
+}
+
+/* Same focus token/pattern as the global :focus-visible rule; inset offset
+   so the ring is not clipped by the modal's overflow: hidden. */
+.search-input:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
 }
 
 .search-input::placeholder {

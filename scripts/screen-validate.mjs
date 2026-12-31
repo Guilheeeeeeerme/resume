@@ -111,6 +111,22 @@ const ptFirstPillar =
   [...approachPtSource.matchAll(/^## (.+)$/gm)][0]?.[1].trim() ?? ''
 const ptSearchTerm = ptFirstPillar.split(' ')[0].toLowerCase()
 
+// Guard against vacuous assertions: an empty expectation (e.g. a broken
+// regex) would match any textContent, so fail loudly before any check runs.
+for (const [label, value] of [
+  ['NO_RESULTS_EN', NO_RESULTS_EN],
+  ['NO_RESULTS_PT', NO_RESULTS_PT],
+  ['evalGateProject.id', evalGateProject?.id],
+  ['evalGateName', evalGateName],
+  ['ptFirstPillar', ptFirstPillar],
+  ['ptSearchTerm', ptSearchTerm],
+]) {
+  if (!value) {
+    console.error(`[FAIL] search expectation extraction broke: ${label} is empty`)
+    process.exit(1)
+  }
+}
+
 const PT_SECTIONS = {
   experience: 'Experiência',
   approach: 'Abordagem de Engenharia',
@@ -624,6 +640,25 @@ async function checkSearch(browser, baseUrl) {
     const clickHash = new URL(page.url()).hash
     const clickScrolled = await scrolledTo(page, evalGateProject?.id ?? '')
 
+    // Long result list: ↑/↓ keeps the active option scrolled into view.
+    await page.click('[data-action="open-search"]')
+    await dialogVisible(page)
+    await page.locator('[data-action="search-input"]').fill('e')
+    for (let i = 0; i < 15; i++) await page.keyboard.press('ArrowDown')
+    const activeVisible = await page.evaluate(() => {
+      const list = document.getElementById('search-results-list')
+      const id = document
+        .querySelector('[data-action="search-input"]')
+        ?.getAttribute('aria-activedescendant')
+      const opt = id ? document.getElementById(id) : null
+      if (!list || !opt) return false
+      const l = list.getBoundingClientRect()
+      const o = opt.getBoundingClientRect()
+      return o.top >= l.top - 1 && o.bottom <= l.bottom + 1
+    })
+    await page.keyboard.press('Escape')
+    await dialogGone(page)
+
     // No-match copy, then Esc closes and focus returns to the trigger button.
     await page.click('[data-action="open-search"]')
     await dialogVisible(page)
@@ -676,6 +711,7 @@ async function checkSearch(browser, baseUrl) {
       clickClosed &&
       clickHashOk &&
       clickScrolled &&
+      activeVisible &&
       emptyText &&
       escClosed &&
       focusRestored &&
@@ -683,7 +719,7 @@ async function checkSearch(browser, baseUrl) {
     record(
       'search: Ctrl+K, Toptal rank/jump, Eval publish gate → Concurseria, no-match, Esc',
       pass,
-      `inputFocused=${inputFocused} emptyResults=${emptyResults} toptal=${toptalListed} first=${firstAnchor} arrows=${downActive}/${upActive} enter=${enterClosed}/${enterHash}/${enterScrolled} gate=${gateListed} gateTitle=${gateTitle.includes(evalGateName)} click=${clickClosed}/${clickHash}/${clickScrolled} noMatch=${emptyText} esc=${escClosed} focusRestored=${focusRestored} darkBg=${darkBg}`,
+      `inputFocused=${inputFocused} emptyResults=${emptyResults} toptal=${toptalListed} first=${firstAnchor} arrows=${downActive}/${upActive} enter=${enterClosed}/${enterHash}/${enterScrolled} gate=${gateListed} gateTitle=${gateTitle.includes(evalGateName)} click=${clickClosed}/${clickHash}/${clickScrolled} activeVisible=${activeVisible} noMatch=${emptyText} esc=${escClosed} focusRestored=${focusRestored} darkBg=${darkBg}`,
     )
   } finally {
     await context.close()
