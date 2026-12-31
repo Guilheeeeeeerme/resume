@@ -58,6 +58,19 @@ function withoutIds(source) {
   return source.replace(/id: '[^']*'/g, '')
 }
 
+// Per-region vacuity guard: a drifted/missing marker must fail loudly naming
+// the region and language, before any browser check runs (the global count
+// guard alone could miss a single region silently dropping its facts).
+function requiredRegion(source, lang, label, startMarker, endMarker) {
+  const value = region(source, startMarker, endMarker)
+  if (!value.trim()) {
+    throw new Error(
+      `Completeness region broke for ${lang}: ${label} (${startMarker} … ${endMarker}) is empty`,
+    )
+  }
+  return value
+}
+
 async function expectationsFor(lang) {
   const source = await readFile(
     new URL(`../src/data/resume.${lang}.ts`, import.meta.url),
@@ -74,19 +87,61 @@ async function expectationsFor(lang) {
   )
 
   const expected = [
-    ...literalsIn(region(source, 'summary:', 'mostAmazing:')),
-    ...literalsIn(region(source, 'mostAmazing:', 'keyAchievements: [')),
-    ...literalsIn(region(source, 'keyAchievements: [', 'projects: [')),
-    ...literalsIn(withoutIds(region(source, 'projects: [', 'skills: ['))),
-    ...literalsIn(region(source, 'skills: [', 'skillsKeywords:')),
-    ...literalsIn(withoutIds(region(source, 'experience: [', 'education: ['))),
-    ...literalsIn(region(source, 'education: [', 'languages: [')),
-    ...literalsIn(region(source, 'languages: [', 'meta: {')),
+    ...literalsIn(
+      requiredRegion(source, lang, 'summary', 'summary:', 'mostAmazing:'),
+    ),
+    ...literalsIn(
+      requiredRegion(
+        source,
+        lang,
+        'mostAmazing',
+        'mostAmazing:',
+        'keyAchievements: [',
+      ),
+    ),
+    ...literalsIn(
+      requiredRegion(
+        source,
+        lang,
+        'keyAchievements',
+        'keyAchievements: [',
+        'projects: [',
+      ),
+    ),
+    ...literalsIn(
+      withoutIds(
+        requiredRegion(source, lang, 'projects', 'projects: [', 'skills: ['),
+      ),
+    ),
+    ...literalsIn(
+      requiredRegion(source, lang, 'skills', 'skills: [', 'skillsKeywords:'),
+    ),
+    ...literalsIn(
+      withoutIds(
+        requiredRegion(
+          source,
+          lang,
+          'experience',
+          'experience: [',
+          'education: [',
+        ),
+      ),
+    ),
+    ...literalsIn(
+      requiredRegion(source, lang, 'education', 'education: [', 'languages: ['),
+    ),
+    ...literalsIn(
+      requiredRegion(source, lang, 'languages', 'languages: [', 'meta: {'),
+    ),
     // Contact labels only (hrefs like tel:/mailto: are not printed text).
     ...[
-      ...region(source, 'contact: [', 'summary:').matchAll(
-        /(?:label|printLabel): '([^']*)'/g,
-      ),
+      ...requiredRegion(
+        source,
+        lang,
+        'contact',
+        'contact: [',
+        'summary:',
+      ).matchAll(/(?:label|printLabel): '([^']*)'/g),
     ].map((m) => m[1]),
     ...['name', 'headline', 'location'].map((key) => {
       const match = source.match(new RegExp(`^  ${key}: '([^']*)'`, 'm'))

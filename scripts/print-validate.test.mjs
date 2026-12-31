@@ -22,6 +22,15 @@ const allLiterals = [...resumeSource.matchAll(/"([^"]*)"|'([^']*)'/g)].map(
   (m) => m[1] ?? m[2],
 )
 
+// Same extraction as the validator: the first EN pillar heading is the
+// forbidden Approach text used by the leak fixture below.
+const approachSource = await readFile(
+  new URL('../docs/ENGINEERING_APPROACH.md', import.meta.url),
+  'utf8',
+)
+const firstPillar = [...approachSource.matchAll(/^## (.+)$/gm)][0]?.[1].trim()
+if (!firstPillar) throw new Error('Could not extract first Approach pillar')
+
 const APPROACH =
   '<section class="engineering-approach"><h2>Engineering Approach</h2><p>Content</p></section>'
 
@@ -31,6 +40,7 @@ async function runValidator({
   includePrintDocument = true,
   omitString = null,
   leakChrome = false,
+  leakApproachText = false,
 } = {}) {
   const printRule = `@media print {
     .screen-only${hideApproachInPrint ? ', .engineering-approach' : ''} {
@@ -40,6 +50,7 @@ async function runValidator({
   }`
   let printText = allLiterals.join(' · ')
   if (omitString) printText = printText.split(omitString).join('')
+  if (leakApproachText) printText += ` · ${firstPillar}`
   const printDocument = includePrintDocument
     ? `<div class="print-document print-only"><p>${printText}</p></div>`
     : ''
@@ -166,6 +177,20 @@ test('rejects screen chrome leaking into print', async () => {
   assert.notEqual(status, 0, output)
   assert.equal(report.printChecks.chromeHidden, false)
   assert.equal(report.printChecks.chromeDetails['.topbar'], false)
+  assert.equal(report.pass, false)
+})
+
+test('rejects Engineering Approach text leaked into the print document', async () => {
+  const { status, report, output } = await runValidator({
+    leakApproachText: true,
+  })
+  assert.notEqual(status, 0, output)
+  // The screen Approach section is still hidden in print; the leak is the
+  // pillar text inside the print document itself.
+  assert.equal(report.printChecks.printDocumentVisible, true)
+  assert.equal(report.printChecks.engineeringApproachHidden, true)
+  assert.equal(report.approachAbsent, false)
+  assert.equal(report.okCompleteness, false)
   assert.equal(report.pass, false)
 })
 
