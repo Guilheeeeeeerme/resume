@@ -1,5 +1,6 @@
 import { resume } from './data/resume'
 import { Education } from './components/Education'
+import { EngineeringApproach } from './components/EngineeringApproach'
 import { Experience } from './components/Experience'
 import { Header } from './components/Header'
 import { KeyAchievements } from './components/KeyAchievements'
@@ -54,6 +55,8 @@ function App() {
             <Languages languages={resume.languages} />
           </div>
         </div>
+
+        <EngineeringApproach />
 
         <footer className="resume-print-footer">
           {'Printed on '}

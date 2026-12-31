@@ -157,7 +157,7 @@ git commit -m "reposition resume around agent-ready systems"
 - Consumes: the updated resume layout from Task 1.
 - Produces: a prop-free `EngineeringApproach` React component rendering `docs/ENGINEERING_APPROACH.md?raw` inside `.engineering-approach.screen-only`.
 
-- [ ] **Step 1: Extend validation for canonical Markdown and confirm RED**
+- [x] **Step 1: Extend validation for canonical Markdown and confirm RED**
 
 Add assertions requiring:
 
@@ -170,7 +170,7 @@ Add assertions requiring:
 Run: `npm run content:test`
 Expected: FAIL because the canonical document and component do not exist.
 
-- [ ] **Step 2: Add the canonical document and dependency**
+- [x] **Step 2: Add the canonical document and dependency**
 
 Run: `npm install react-markdown`
 
@@ -183,13 +183,13 @@ Create `docs/ENGINEERING_APPROACH.md` with:
 
 Keep it free of private client/employer context and unapproved metrics.
 
-- [ ] **Step 3: Render the canonical document**
+- [x] **Step 3: Render the canonical document**
 
 Implement `EngineeringApproach()` with a raw Markdown import and `ReactMarkdown`. Use a section with `engineering-approach screen-only`, an accessible label, and heading mapping that preserves the page hierarchy.
 
 Insert `<EngineeringApproach />` after `.resume-columns` and before the footer. Add responsive styles in `screen.css` using existing color, spacing, border, and typography variables. Do not add print typography for this section.
 
-- [ ] **Step 4: Verify content and rendering build**
+- [x] **Step 4: Verify content and rendering build**
 
 Run: `npm run content:test`
 Expected: PASS.
@@ -200,7 +200,7 @@ Expected: PASS.
 Run: `npm run build`
 Expected: PASS, including the Markdown raw import.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add docs/ENGINEERING_APPROACH.md src/components/EngineeringApproach.tsx src/App.tsx src/styles/screen.css scripts/content-validate.mjs package.json package-lock.json

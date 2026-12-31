@@ -4,7 +4,23 @@ const resumeSource = readFileSync(
   new URL('../src/data/resume.ts', import.meta.url),
   'utf8',
 )
+const engineeringApproachSource = readOptionalSource(
+  '../docs/ENGINEERING_APPROACH.md',
+)
+const engineeringApproachComponentSource = readOptionalSource(
+  '../src/components/EngineeringApproach.tsx',
+)
+const appSource = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8')
 const failures = []
+
+function readOptionalSource(relativePath) {
+  try {
+    return readFileSync(new URL(relativePath, import.meta.url), 'utf8')
+  } catch (error) {
+    if (error?.code === 'ENOENT') return ''
+    throw error
+  }
+}
 
 function normalizeWhitespace(value) {
   return value.replace(/\s+/g, ' ').trim()
@@ -68,6 +84,70 @@ assertExcludes(
   'verified live provider',
   'Argus project entry',
 )
+
+const requiredPillarHeadings = [
+  'Instrument before changing',
+  'Make experimentation cheap and reversible',
+  'Build harnesses, not just prompts',
+  'Verify independently',
+  'Make system knowledge durable and accessible',
+]
+
+for (const heading of requiredPillarHeadings) {
+  assertIncludes(
+    engineeringApproachSource,
+    `## ${heading}`,
+    'engineering approach',
+  )
+}
+
+const workflowReferences = [
+  'Elephant-Goldfish Model',
+  'Superpowers',
+  'Matt Pocock Skills',
+  'Obsidian',
+  'Slack',
+]
+
+for (const reference of workflowReferences) {
+  assertIncludes(engineeringApproachSource, reference, 'engineering approach')
+}
+
+for (const plugin of workflowReferences.slice(0, 3)) {
+  assertExcludes(resumeSource, plugin, 'resume')
+}
+
+assertIncludes(
+  engineeringApproachComponentSource,
+  '../../docs/ENGINEERING_APPROACH.md?raw',
+  'EngineeringApproach component',
+)
+assertIncludes(
+  engineeringApproachComponentSource,
+  'ReactMarkdown',
+  'EngineeringApproach component',
+)
+assertIncludes(
+  engineeringApproachComponentSource,
+  'className="engineering-approach screen-only"',
+  'EngineeringApproach component',
+)
+assertIncludes(
+  engineeringApproachComponentSource,
+  'aria-label="Engineering Approach"',
+  'EngineeringApproach component',
+)
+assertIncludes(
+  engineeringApproachComponentSource,
+  "h1: 'h2'",
+  'EngineeringApproach component',
+)
+assertIncludes(
+  engineeringApproachComponentSource,
+  "h2: 'h3'",
+  'EngineeringApproach component',
+)
+assertIncludes(appSource, '<EngineeringApproach />', 'App')
 
 if (failures.length > 0) {
   console.error(`Content validation failed:\n- ${failures.join('\n- ')}`)
