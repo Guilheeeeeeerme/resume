@@ -2,7 +2,7 @@ import type { Resume } from '../types/resume'
 
 /**
  * Sole factual source for résumé + Toptal-aligned copy.
- * printHighlights → one-page print + default website view
+ * printHighlights → print/PDF (up to two pages) + default website view
  * extendedHighlights → website-only product/tech depth
  * projects → public NDA-safe demos (Made, not Did)
  */

@@ -44,6 +44,33 @@ async function validateFormat(browser, baseUrl, formatKey) {
 
   await page.goto(baseUrl, { waitUntil: 'networkidle' })
 
+  const screenChecks = await page.evaluate(() => {
+    const engineeringApproach = document.querySelector('.engineering-approach')
+    if (!engineeringApproach) {
+      return {
+        engineeringApproachPresent: false,
+        engineeringApproachVisible: false,
+        engineeringApproachHasContent: false,
+        engineeringApproachTextLength: 0,
+      }
+    }
+
+    const style = getComputedStyle(engineeringApproach)
+    const rect = engineeringApproach.getBoundingClientRect()
+    const textLength = engineeringApproach.textContent?.trim().length ?? 0
+    return {
+      engineeringApproachPresent: true,
+      engineeringApproachVisible:
+        style.display !== 'none' &&
+        style.visibility === 'visible' &&
+        Number(style.opacity) > 0 &&
+        rect.width > 0 &&
+        rect.height > 0,
+      engineeringApproachHasContent: textLength > 0,
+      engineeringApproachTextLength: textLength,
+    }
+  })
+
   const pdfPath = path.join(outDir, `resume-${format.name}.pdf`)
   const pdf = await page.pdf({
     path: pdfPath,
@@ -90,7 +117,7 @@ async function validateFormat(browser, baseUrl, formatKey) {
         extended.length === 0 ||
         extended.every((el) => getComputedStyle(el).display === 'none'),
       engineeringApproachHidden:
-        !engineeringApproach ||
+        Boolean(engineeringApproach) &&
         getComputedStyle(engineeringApproach).display === 'none',
       resumeBg: cs?.backgroundColor ?? null,
       resumeColor: cs?.color ?? null,
@@ -101,6 +128,10 @@ async function validateFormat(browser, baseUrl, formatKey) {
   await page.close()
 
   const okPages = isPrintPageCountAllowed(pageCount)
+  const okScreenEngineeringApproach =
+    screenChecks.engineeringApproachPresent &&
+    screenChecks.engineeringApproachVisible &&
+    screenChecks.engineeringApproachHasContent
   const okPrintChrome =
     printChecks.toolbarHidden &&
     printChecks.moreHidden &&
@@ -112,10 +143,16 @@ async function validateFormat(browser, baseUrl, formatKey) {
     pdfPath,
     pageCount,
     okPages,
+    okScreenEngineeringApproach,
     okPrintChrome,
     metrics,
+    screenChecks,
     printChecks,
-    pass: okPages && okPrintChrome && !printChecks.overflowX,
+    pass:
+      okPages &&
+      okScreenEngineeringApproach &&
+      okPrintChrome &&
+      !printChecks.overflowX,
   }
 
   return result
@@ -137,7 +174,7 @@ async function main() {
       results.push(result)
       const status = result.pass ? 'PASS' : 'FAIL'
       console.log(
-        `[${status}] ${result.format}: pages=${result.pageCount} chromeHidden=${result.okPrintChrome} overflowX=${result.printChecks.overflowX}`,
+        `[${status}] ${result.format}: pages=${result.pageCount} screenApproach=${result.okScreenEngineeringApproach} printApproachHidden=${result.printChecks.engineeringApproachHidden} chromeHidden=${result.okPrintChrome} overflowX=${result.printChecks.overflowX}`,
       )
       console.log(`  pdf: ${result.pdfPath}`)
     }

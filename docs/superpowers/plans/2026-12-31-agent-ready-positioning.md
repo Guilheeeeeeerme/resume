@@ -379,4 +379,8 @@ Report the commit, test evidence, and any concerns to the controller. Do not pus
 
 ## Controller-Only Deployment After Final Review
 
-After the whole-branch review is clean, use the branch-finishing workflow and the user's existing GitHub Pages authorization to publish the branch to `main` with the correct ref mapping. Watch `Deploy to GitHub Pages` to success, then verify the live headline, canonical Engineering Approach, project names/URLs, and absence of private content.
+- [ ] After the whole-branch review is clean, use the branch-finishing workflow and the user's existing GitHub Pages authorization to publish the branch to `main` with the correct ref mapping.
+- [ ] Watch `Deploy to GitHub Pages` to success, then verify the live headline, canonical Engineering Approach, project names/URLs, and absence of private content.
+- [ ] After live deployment verification, update `START_HERE.md` and `docs/PROFILE_DECISIONS.md` with the final deployed and verified state.
+- [ ] Commit and push those documentation updates to `main`.
+- [ ] Verify that the `Deploy to GitHub Pages` workflow triggered by the documentation push reaches success and that the live site remains in the verified state.
