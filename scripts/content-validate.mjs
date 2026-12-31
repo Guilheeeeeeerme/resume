@@ -347,6 +347,31 @@ assertIncludes(
 )
 assertIncludes(appSource, '<ApproachSection', 'App')
 
+// Formal independent print document (spec §8): App renders PrintDocument in
+// the active language; the component is print-only and never renders the
+// Engineering Approach.
+const printDocumentSource = readOptionalSource(
+  '../src/components/PrintDocument.tsx',
+)
+assertIncludes(appSource, '<PrintDocument', 'App')
+assertIncludes(appSource, 'resume={resumes[lang]}', 'App PrintDocument wiring')
+assertIncludes(
+  printDocumentSource,
+  'className="print-document print-only"',
+  'PrintDocument component',
+)
+assertExcludes(printDocumentSource, 'ApproachSection', 'PrintDocument component')
+assertExcludes(
+  printDocumentSource,
+  'ENGINEERING_APPROACH',
+  'PrintDocument component',
+)
+assertExcludes(
+  printDocumentSource,
+  'engineering-approach',
+  'PrintDocument component',
+)
+
 // Direct reading: no fact is screen-only anymore (Regina exchange included).
 assertExcludes(resumeEnSource, 'screenOnly: true', 'resume.en.ts')
 assertExcludes(resumePtSource, 'screenOnly: true', 'resume.pt.ts')

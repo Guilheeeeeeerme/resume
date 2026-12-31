@@ -11,17 +11,47 @@ const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const validatorPath = path.join(rootDir, 'scripts', 'print-validate.mjs')
 const reportPath = path.join(rootDir, 'print-output', 'report.json')
 
-async function runValidator(approachMarkup, { hideInPrint = true } = {}) {
-  const printRule = hideInPrint
-    ? '@media print { .engineering-approach { display: none !important; } }'
+// The validator derives completeness from the canonical EN data file; the
+// fixture print document carries every literal from that file (a superset of
+// the expectations), so completeness passes unless a test removes a fact.
+const resumeSource = await readFile(
+  new URL('../src/data/resume.en.ts', import.meta.url),
+  'utf8',
+)
+const allLiterals = [...resumeSource.matchAll(/"([^"]*)"|'([^']*)'/g)].map(
+  (m) => m[1] ?? m[2],
+)
+
+const APPROACH =
+  '<section class="engineering-approach"><h2>Engineering Approach</h2><p>Content</p></section>'
+
+async function runValidator({
+  approachMarkup = APPROACH,
+  hideApproachInPrint = true,
+  includePrintDocument = true,
+  omitString = null,
+  leakChrome = false,
+} = {}) {
+  const printRule = `@media print {
+    .screen-only${hideApproachInPrint ? ', .engineering-approach' : ''} {
+      display: none !important;
+    }
+    .print-only { display: block !important; }
+  }`
+  let printText = allLiterals.join(' · ')
+  if (omitString) printText = printText.split(omitString).join('')
+  const printDocument = includePrintDocument
+    ? `<div class="print-document print-only"><p>${printText}</p></div>`
     : ''
   const html = `<!doctype html>
     <html><head><style>
-      .resume { width: 600px; }
       .engineering-approach { padding: 16px; }
+      .print-only { display: none; }
       ${printRule}
     </style></head><body>
+      <header class="topbar${leakChrome ? '' : ' screen-only'}">Chrome</header>
       <main class="resume"><h1>Resume fixture</h1>${approachMarkup}</main>
+      ${printDocument}
     </body></html>`
   const server = createServer((_request, response) => {
     response.writeHead(200, { 'content-type': 'text/html; charset=utf-8' })
@@ -36,7 +66,7 @@ async function runValidator(approachMarkup, { hideInPrint = true } = {}) {
     assert(address && typeof address === 'object')
     const child = spawn(
       process.execPath,
-      [validatorPath, '--format=a4'],
+      [validatorPath, '--format=a4', '--lang=en'],
       {
         cwd: rootDir,
         env: {
@@ -65,7 +95,7 @@ async function runValidator(approachMarkup, { hideInPrint = true } = {}) {
 }
 
 test('rejects a missing Engineering Approach section', async () => {
-  const { status, report, output } = await runValidator('')
+  const { status, report, output } = await runValidator({ approachMarkup: '' })
   assert.notEqual(status, 0, output)
   assert.equal(report.screenChecks?.engineeringApproachPresent, false)
   assert.equal(report.screenChecks?.engineeringApproachVisible, false)
@@ -75,9 +105,9 @@ test('rejects a missing Engineering Approach section', async () => {
 })
 
 test('rejects an empty Engineering Approach section', async () => {
-  const { status, report, output } = await runValidator(
-    '<section class="engineering-approach">   </section>',
-  )
+  const { status, report, output } = await runValidator({
+    approachMarkup: '<section class="engineering-approach">   </section>',
+  })
   assert.notEqual(status, 0, output)
   assert.equal(report.screenChecks?.engineeringApproachPresent, true)
   assert.equal(report.screenChecks?.engineeringApproachVisible, true)
@@ -87,9 +117,10 @@ test('rejects an empty Engineering Approach section', async () => {
 })
 
 test('rejects an Engineering Approach section hidden on screen', async () => {
-  const { status, report, output } = await runValidator(
-    '<section class="engineering-approach" style="display: none"><h2>Engineering Approach</h2><p>Content</p></section>',
-  )
+  const { status, report, output } = await runValidator({
+    approachMarkup:
+      '<section class="engineering-approach" style="display: none"><h2>Engineering Approach</h2><p>Content</p></section>',
+  })
   assert.notEqual(status, 0, output)
   assert.equal(report.screenChecks?.engineeringApproachPresent, true)
   assert.equal(report.screenChecks?.engineeringApproachVisible, false)
@@ -99,10 +130,9 @@ test('rejects an Engineering Approach section hidden on screen', async () => {
 })
 
 test('rejects an Engineering Approach section visible in print', async () => {
-  const { status, report, output } = await runValidator(
-    '<section class="engineering-approach"><h2>Engineering Approach</h2><p>Content</p></section>',
-    { hideInPrint: false },
-  )
+  const { status, report, output } = await runValidator({
+    hideApproachInPrint: false,
+  })
   assert.notEqual(status, 0, output)
   assert.equal(report.screenChecks?.engineeringApproachVisible, true)
   assert.equal(report.screenChecks?.engineeringApproachHasContent, true)
@@ -110,15 +140,53 @@ test('rejects an Engineering Approach section visible in print', async () => {
   assert.equal(report.pass, false)
 })
 
-test('accepts a visible nonempty Engineering Approach section hidden in print', async () => {
-  const { status, report, output } = await runValidator(
-    '<section class="engineering-approach"><h2>Engineering Approach</h2><p>Content</p></section>',
-  )
+test('rejects a missing print document', async () => {
+  const { status, report, output } = await runValidator({
+    includePrintDocument: false,
+  })
+  assert.notEqual(status, 0, output)
+  assert.equal(report.printChecks.printDocumentVisible, false)
+  assert.equal(report.okCompleteness, false)
+  assert.equal(report.pass, false)
+})
+
+test('rejects an incomplete print document (missing company)', async () => {
+  const { status, report, output } = await runValidator({
+    omitString: 'SaskPower',
+  })
+  assert.notEqual(status, 0, output)
+  assert.equal(report.printChecks.printDocumentVisible, true)
+  assert.equal(report.okCompleteness, false)
+  assert.ok(report.missingStrings.includes('SaskPower'), output)
+  assert.equal(report.pass, false)
+})
+
+test('rejects screen chrome leaking into print', async () => {
+  const { status, report, output } = await runValidator({ leakChrome: true })
+  assert.notEqual(status, 0, output)
+  assert.equal(report.printChecks.chromeHidden, false)
+  assert.equal(report.printChecks.chromeDetails['.topbar'], false)
+  assert.equal(report.pass, false)
+})
+
+test('accepts a complete formal print document with chrome and Approach hidden', async () => {
+  const { status, report, output } = await runValidator()
   assert.equal(status, 0, output)
+  assert.equal(report.format, 'a4')
+  assert.equal(report.lang, 'en')
   assert.equal(report.screenChecks?.engineeringApproachPresent, true)
   assert.equal(report.screenChecks?.engineeringApproachVisible, true)
   assert.equal(report.screenChecks?.engineeringApproachHasContent, true)
-  assert.equal(report.okScreenEngineeringApproach, true)
+  assert.equal(report.screenChecks?.printDocumentHiddenOnScreen, true)
+  assert.equal(report.okScreen, true)
+  assert.equal(report.printChecks.chromeHidden, true)
   assert.equal(report.printChecks.engineeringApproachHidden, true)
+  assert.equal(report.printChecks.printDocumentVisible, true)
+  assert.equal(report.printChecks.overflowX, false)
+  assert.equal(report.okCompleteness, true)
+  assert.deepEqual(report.missingStrings, [])
+  assert.equal(report.approachAbsent, true)
+  assert.ok(report.pageCount >= 1, output)
+  assert.equal(report.okPages, true)
   assert.equal(report.pass, true)
 })

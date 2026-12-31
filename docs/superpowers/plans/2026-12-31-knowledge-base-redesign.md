@@ -186,27 +186,27 @@ git commit -m "add cmd-k search across the knowledge base"
 - Consumes: `Resume`, `Lang`, `ui`, `resumes`.
 - Produces: `PrintDocument({ resume, lang })` — raiz `.print-document.print-only`, uma coluna: cabeçalho (nome, headline, contato) → summary → destaques (mostAmazing + 3 keyAchievements) → Experience completa (6, todos os highlights + extended) → Projects (nome, tagline, summary condensado, URLs) → Skills (11 grupos) → Education (4, incl. Regina) → Languages → footer de versão. Classes de bloco `.print-job`, `.print-section` para quebras. `isPrintPageCountAllowed(pageCount)` → true para qualquer inteiro ≥ 1. `print-validate.mjs` valida **2 idiomas × 2 formatos** (`--lang=en|pt` opcional; default ambos), PDFs `resume-{format}-{lang}.pdf`.
 
-- [ ] **Step 1: Teste unitário falhando da regra de páginas**
+- [x] **Step 1: Teste unitário falhando da regra de páginas**
 
 Atualizar `scripts/print-page-count.test.mjs`: `null`, `0`, negativos, fracionários rejeitados; `1`, `2`, `3`, `5` aceitos.
 
 Run: `node --test scripts/print-page-count.test.mjs` → FAIL (3 e 5 ainda rejeitados).
 
-- [ ] **Step 2: Implementar regra + PrintDocument + print.css**
+- [x] **Step 2: Implementar regra + PrintDocument + print.css**
 
 `isPrintPageCountAllowed`: inteiro ≥ 1. `PrintDocument` conforme Interfaces. `print.css` reconstruído: `@page { size: letter; margin: 12mm }` (A4 via Playwright width/height), tinta grafite sobre branco, corpo ~9.5–10pt, entrelinha ~1.4; `.screen-only` e todo o cromo (`topbar/sidebar/toc/search`) ocultos; `.print-only` visível só em print; `.print-job li { break-inside: avoid }`, `.print-section h2 { break-after: avoid }`, `.print-job { break-inside: auto }` com header protegido (`break-after: avoid` no header). App renderiza `<PrintDocument resume={resumes[lang]} lang={lang} />` após o main.
 
-- [ ] **Step 3: Atualizar print-validate e content-validate**
+- [x] **Step 3: Atualizar print-validate e content-validate**
 
 `print-validate.mjs`: para cada idioma (setar `?lang=`) × formato: screenChecks (Approach visível na tela), printChecks (cromo oculto, Approach oculto, `.print-document` visível, `overflowX=false`), **completude**: texto do `.print-document` contém as 6 empresas, 4 formações incl. Regina, 3 projetos + capacidades, idiomas; pageCount ≥ 1. `content-validate.mjs`: `<PrintDocument` no App; classe `print-only`; `.print-document` não referencia o Approach.
 
 Run: `node --test scripts/print-page-count.test.mjs` → PASS. Run: `npm run content:test` → PASS (após implementação). Build → PASS.
 
-- [ ] **Step 4: Validar PDFs reais**
+- [x] **Step 4: Validar PDFs reais**
 
 Preview no ar. Run: `npm run print:a4` e `npm run print:letter` (cada um roda EN+PT). Expected: 4 PDFs, `pass=true`, sem overflow, cromo/Approach ocultos, completude ok. Inspeção visual dos 4: legível, quebras por bloco (nenhum bullet cortado, nenhum header órfão), sem página vazia final.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add src/components/PrintDocument.tsx src/styles/print.css src/App.tsx src/data/ui.ts scripts/print-page-count.mjs scripts/print-page-count.test.mjs scripts/print-validate.mjs scripts/content-validate.mjs

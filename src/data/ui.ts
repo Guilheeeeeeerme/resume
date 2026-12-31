@@ -30,6 +30,8 @@ export type UiStrings = {
   navToggleLabel: string
   mostAmazingLabel: string
   keyAchievementsTitle: string
+  /** Print document only: Education and Languages are separate sections. */
+  educationTitle: string
   languagesTitle: string
   demoLabel: string
   repoLabel: string
@@ -66,6 +68,7 @@ export const ui: Record<Lang, UiStrings> = {
     navToggleLabel: 'Toggle navigation',
     mostAmazingLabel: 'Most amazing',
     keyAchievementsTitle: 'Key Achievements',
+    educationTitle: 'Education',
     languagesTitle: 'Languages',
     demoLabel: 'Live demo',
     repoLabel: 'Repository',
@@ -100,6 +103,7 @@ export const ui: Record<Lang, UiStrings> = {
     navToggleLabel: 'Alternar navegação',
     mostAmazingLabel: 'Mais impressionante',
     keyAchievementsTitle: 'Principais conquistas',
+    educationTitle: 'Formação',
     languagesTitle: 'Idiomas',
     demoLabel: 'Demo ao vivo',
     repoLabel: 'Repositório',

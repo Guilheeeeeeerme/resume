@@ -3,13 +3,16 @@ import assert from 'node:assert/strict'
 
 import { isPrintPageCountAllowed } from './print-page-count.mjs'
 
-test('rejects missing, non-positive, non-integer, and excessive page counts', () => {
-  for (const pageCount of [null, 0, -1, 1.5, 3]) {
+// Spec §8: no fixed page cap — the formal résumé fits as many pages as it
+// needs. Any integer ≥ 1 is allowed; missing/invalid counts are rejected.
+test('rejects missing, non-positive, and non-integer page counts', () => {
+  for (const pageCount of [null, undefined, NaN, 0, -1, -3, 1.5, 2.7, '2']) {
     assert.equal(isPrintPageCountAllowed(pageCount), false)
   }
 })
 
-test('accepts one or two pages', () => {
-  assert.equal(isPrintPageCountAllowed(1), true)
-  assert.equal(isPrintPageCountAllowed(2), true)
+test('accepts any integer page count ≥ 1', () => {
+  for (const pageCount of [1, 2, 3, 5]) {
+    assert.equal(isPrintPageCountAllowed(pageCount), true)
+  }
 })

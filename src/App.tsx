@@ -16,6 +16,7 @@ import { ProjectsSection } from './components/ProjectsSection'
 import { SkillsSection } from './components/SkillsSection'
 import { EducationSection } from './components/EducationSection'
 import { SearchModal } from './components/SearchModal'
+import { PrintDocument } from './components/PrintDocument'
 
 function App() {
   // Exactly one instance of each stateful hook; passed down via props.
@@ -153,6 +154,10 @@ function App() {
 
         <Toc lang={lang} activeId={activeSection} />
       </div>
+
+      {/* Formal independent print document (spec §8) — hidden on screen,
+          exported in the active UI language via window.print(). */}
+      <PrintDocument resume={resumes[lang]} lang={lang} />
 
       {navOpen && (
         <div
