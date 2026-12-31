@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "content:test": "node scripts/content-validate.mjs",
     "lint": "oxlint",
     "preview": "vite preview",
     "print:a4": "node scripts/print-validate.mjs --format=a4",

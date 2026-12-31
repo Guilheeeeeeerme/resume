@@ -8,8 +8,8 @@ import type { Resume } from '../types/resume'
  */
 export const resume: Resume = {
   name: 'Guilherme Ferreira',
-  headline: 'Software Engineer · AI Systems & Spec-Driven Delivery',
-  location: 'Itajubá, MG, Brazil',
+  headline: 'Software Engineer · Agent-Ready Systems',
+  location: 'Brazil',
   phone: {
     label: '+55 35 98869-5696',
     href: 'tel:+5535988695696',
@@ -29,7 +29,7 @@ export const resume: Resume = {
     },
   ],
   contact: [
-    { label: 'Itajubá, MG, Brazil' },
+    { label: 'Brazil' },
     {
       label: '+55 35 98869-5696',
       href: 'tel:+5535988695696',
@@ -49,10 +49,15 @@ export const resume: Resume = {
     },
   ],
   summary:
-    'I am a software engineer with 10+ years shipping distributed systems for manufacturing, financial services, and real-time operations — including MES at MachineMetrics and platforms deployed in offshore oil and gas. I specialize in TypeScript/JavaScript full-stack engineering, always-on shop-floor UIs, and AI systems (LLM orchestration, VLM pipelines, tenant isolation, OWASP LLM Top 10 guardrails), delivered through spec-driven development with agent workflows. Clients rely on me for pragmatic architecture, measurable performance on data-heavy interfaces, and clear collaboration with distributed international teams.',
+    'Software engineer with 10+ years building distributed systems across manufacturing, financial services, and real-time operations. Since 2025, I have focused on making applications observable and measurable so humans and AI agents can understand and change them safely. I build production telemetry, reproducible evals, agent harnesses, and reversible delivery workflows around existing products, using forward deployment engineering to turn ambiguous problems into measured experiments and verified improvements.',
   mostAmazing:
-    'Hardened MachineMetrics’ React MES — a 24/7, data-heavy manufacturing execution product on high-volume IoT + ERP streams — shipping Waiting For Work and palletized-machine workflows where a stalled UI stops the floor, not just a tab.',
+    'At Toptal, built observability and experimentation workflows around a production AI product — connecting product telemetry, error tracking, operational metrics, ephemeral previews, and feature flags so browser performance, upload reliability, and model quality could be improved through measured experiments.',
   keyAchievements: [
+    {
+      title: 'Agent-ready product engineering — Toptal',
+      description:
+        'Connected product telemetry, evals, ephemeral previews, and agent workflows to improve uploads and a heavy browser editor while comparing multi-model quality through controlled experiments.',
+    },
     {
       title: 'MachineMetrics MES — critical shop-floor product',
       description:
@@ -63,38 +68,33 @@ export const resume: Resume = {
       description:
         'Built the core industrial platform end to end; selected for offshore deployment, later expanded as Cognittiv, still running in production.',
     },
-    {
-      title: 'Fintech payments lead (B2ML)',
-      description:
-        'Led microservices transit payments, POS homologation from scratch, and banking security under COVID-driven deadline pressure.',
-    },
   ],
   projects: [
     {
       id: 'promptdesk',
-      name: 'Promptdesk',
-      tagline: 'Multi-tenant AI support',
+      name: 'PromptDesk',
+      tagline: 'Guardrailed AI support',
       summary:
-        'LLM support demo: cost-ranked model failover, SSO MFEs, guidelines as chat context without leaking tenant claims.',
-      href: 'https://app.promptdesk.ferredemo.dev',
+        'Guardrailed support demo with bounded context, isolated demo sessions, screened outputs, structured logs, and health-checked async workers.',
+      href: 'https://promptdesk.gflab.dev',
       repoHref: 'https://github.com/Guilheeeeeeerme/promptdesk',
     },
     {
       id: 'argus',
       name: 'Argus',
-      tagline: 'AI vision triage',
+      tagline: 'Multimodal triage pipeline',
       summary:
-        'VLM triage demo: Postgres RLS multi-tenancy, edge cameras, real-time operator MFE for company-scoped decisions.',
+        'Multimodal triage demo with camera ingestion, VLM processing, and operator-facing MFEs for company-scoped decisions.',
       href: 'https://app.argus.ferredemo.dev',
       repoHref: 'https://github.com/Guilheeeeeeerme/argus',
     },
     {
-      id: 'quizzeira',
-      name: 'Quizzeira',
-      tagline: 'AI quiz grading',
+      id: 'concurseria',
+      name: 'Concurseria',
+      tagline: 'Eval-gated AI study content',
       summary:
-        'Educational AI demo: async grading workers, answer-key isolation from the UI, rate-limited APIs.',
-      href: 'https://app.quizzeira.ferredemo.dev',
+        'AI study content workflow using Gemini/JEV decisions, asynchronous workers, and an Eval publish gate that blocks unapproved releases.',
+      href: 'https://app.concurseria.ferredemo.dev',
       repoHref: 'https://github.com/Guilheeeeeeerme/quizzeira',
     },
   ],
@@ -102,7 +102,26 @@ export const resume: Resume = {
     {
       label: 'Featured',
       value:
-        'TypeScript, React, Angular, Node.js, NestJS, LLM Systems, Spec-Driven Development, Claude, Cursor, OpenCode, Subagents, Microservices',
+        'Observability-Driven Engineering, Evaluation-Driven Development, Agent Harnesses & Skills, Forward Deployment Engineering, Reversible Delivery, Distributed Systems',
+    },
+    {
+      label: 'Agent Engineering',
+      value:
+        'Spec-Driven Development, Tool & Context Design, Fresh-Context Review, TDD, Human-in-the-Loop Guardrails',
+    },
+    {
+      label: 'Knowledge Systems',
+      value: 'ADRs, Domain Modeling, Runbooks, Obsidian, Repository Context',
+    },
+    {
+      label: 'Experimentation & Operations',
+      value:
+        'PostHog, Sentry, Grafana, Datadog, Ephemeral Previews, Feature Flags, Slack Integrations',
+    },
+    {
+      label: 'AI Systems',
+      value:
+        'Gemini, OpenRouter, Multi-Model Evals, VLM Pipelines, Cost/Quality Analysis, Tenant Isolation',
     },
     {
       label: 'Languages',
@@ -120,34 +139,57 @@ export const resume: Resume = {
     },
     {
       label: 'Data & Messaging',
-      value: 'MySQL, PostgreSQL (RLS), Redis, RabbitMQ, NATS, BullMQ, WebSockets',
+      value:
+        'MySQL, PostgreSQL (RLS), Redis, RabbitMQ, Amazon SQS, NATS, BullMQ, WebSockets',
     },
     {
       label: 'Infra',
-      value: 'Docker, Git, AWS, Azure, GitHub Actions, MinIO, Workers',
+      value:
+        'Docker, Git, AWS, Azure, GitHub Actions, MinIO, Workers, Supabase, Trigger.dev',
     },
     {
       label: 'Architecture',
       value: 'DDD, Event-Driven Architecture, Microservices, Distributed Systems, MES',
     },
-    {
-      label: 'AI Systems',
-      value:
-        'LLM orchestration, multi-provider failover, VLM pipelines, rate limiting, tenant isolation, OWASP LLM Top 10, token/cost controls',
-    },
-    {
-      label: 'Agent Delivery',
-      value: 'SDD, PRD, Skills, Worktrees, Parallel Development, AI PR Review',
-    },
   ],
   skillsKeywords:
-    'TypeScript, React, Angular, Node.js, NestJS, LLM Systems, Spec-Driven Development, Microservices, JavaScript, Java, Python, C#, .NET, Redux, NgRx, Micro Frontends, Express, Fastify, FastAPI, GraphQL, Hasura, Keycloak, MySQL, PostgreSQL, Redis, RabbitMQ, NATS, BullMQ, WebSockets, Docker, AWS, Azure, GitHub Actions, Domain-Driven Design, Event-Driven Architecture, Manufacturing Execution Systems, MES, VLM, OWASP LLM Top 10, Claude, Cursor, OpenCode, Software Engineer',
+    'Observability-Driven Engineering, Evaluation-Driven Development, Agent Harnesses & Skills, Forward Deployment Engineering, Reversible Delivery, Distributed Systems, Spec-Driven Development, Tool & Context Design, Fresh-Context Review, TDD, Human-in-the-Loop Guardrails, ADRs, Domain Modeling, Runbooks, Obsidian, Repository Context, PostHog, Sentry, Grafana, Datadog, Ephemeral Previews, Feature Flags, Slack Integrations, Gemini, OpenRouter, Multi-Model Evals, VLM Pipelines, Cost/Quality Analysis, Tenant Isolation, TypeScript, React, Angular, Node.js, NestJS, LLM Systems, Microservices, JavaScript, Java, Python, C#, .NET, Redux, NgRx, Micro Frontends, Express, Fastify, FastAPI, GraphQL, Hasura, Keycloak, MySQL, PostgreSQL, Redis, RabbitMQ, Amazon SQS, NATS, BullMQ, WebSockets, Docker, AWS, Azure, GitHub Actions, Supabase, Trigger.dev, Domain-Driven Design, Event-Driven Architecture, Manufacturing Execution Systems, MES, VLM, OWASP LLM Top 10, Claude, Cursor, OpenCode, Software Engineer',
   experience: [
+    {
+      id: 'toptal',
+      company: 'Toptal',
+      title: 'Software Engineer · FDE & AI Systems',
+      dates: 'Sep 2026 – Present',
+      printHighlights: [
+        'Built product-wide observability across telemetry, error tracking, and operational metrics to establish baselines and acceptance criteria before behavior changes.',
+        'Improved desktop and mobile upload reliability through instrumentation and repeated Android staging simulations, using observed failures to guide each change.',
+        'Measured and optimized a heavy browser editor across representative project sizes, connecting browser performance signals to focused rendering and loading improvements.',
+        'Ran Gemini/OpenRouter batch comparisons of model quality and cost, using repeatable evaluation inputs to guide model selection.',
+        'Delivered controlled experiments through ephemeral previews, feature flags, and spec-driven agent workflows, keeping changes reviewable and reversible.',
+      ],
+      extendedHighlights: [
+        'Maintained durable context, reusable agent skills, independent fresh-context review, and evidence captured with each change so implementation decisions remained auditable and repeatable.',
+      ],
+      technologies: [
+        'React',
+        'Node.js',
+        'TypeScript',
+        'Supabase',
+        'Trigger.dev',
+        'Amazon SQS',
+        'PostHog',
+        'Sentry',
+        'Grafana',
+        'Datadog',
+        'Gemini',
+        'OpenRouter',
+      ],
+    },
     {
       id: 'machinemetrics',
       company: 'MachineMetrics',
       title: 'Full Stack Software Engineer',
-      dates: 'Apr 2024 – Present',
+      dates: 'Apr 2024 – Aug 2026',
       printHighlights: [
         'Delivered React MES for CNC operators on a high-volume IoT + ERP platform — features that map how shops schedule, execute, and recover work mid-shift.',
         'Shipped Waiting For Work, palletized machines, FAI, labor reporting, part counting, scheduling, and ETTC across ERP-driven, labor-based, and legacy production models.',
@@ -294,9 +336,9 @@ export const resume: Resume = {
     { name: 'Portuguese', level: 'Native' },
   ],
   meta: {
-    title: 'Guilherme Ferreira — Software Engineer · AI Systems',
+    title: 'Guilherme Ferreira — Software Engineer · Agent-Ready Systems',
     description:
-      'Guilherme Ferreira — software engineer focused on AI systems, LLM platforms, and spec-driven delivery across distributed and enterprise software.',
+      'Guilherme Ferreira — software engineer building observable, measurable, agent-ready systems through forward deployment engineering, evals, and full-stack architecture.',
     siteUrl: 'https://guilheeeeeeerme.github.io/resume/',
   },
 }
