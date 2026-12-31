@@ -78,13 +78,13 @@ export function TopBar({
         className="topbar-btn"
         data-action="cycle-theme"
         onClick={cycleMode}
-        aria-label={`${t.themeLabel}: ${mode}`}
-        title={`${t.themeLabel}: ${mode}`}
+        aria-label={`${t.themeLabel}: ${t.themeModes[mode]}`}
+        title={`${t.themeLabel}: ${t.themeModes[mode]}`}
       >
         <span className="btn-icon" aria-hidden="true">
           ◐
         </span>
-        <span className="btn-label theme-mode">{mode}</span>
+        <span className="btn-label theme-mode">{t.themeModes[mode]}</span>
       </button>
 
       <button

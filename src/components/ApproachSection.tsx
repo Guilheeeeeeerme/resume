@@ -10,22 +10,24 @@ type Props = {
   lang: Lang
 }
 
-// Canonical heading demotion: document h1 → section h2, pillar h2 → h3.
-const headingMap = { h1: 'h2', h2: 'h3' } as const
-
 function textOf(children: ReactNode): string {
   if (typeof children === 'string') return children
   if (Array.isArray(children)) return children.map(textOf).join('')
   return ''
 }
 
+// h1 → h2: the document title becomes the section heading.
 function SectionTitle({ children }: { children?: ReactNode }) {
   return <h2 className="section-title">{children}</h2>
 }
 
+// h2 → h3: each pillar becomes an h3 carrying a stable anchor id.
 function PillarHeading({ children }: { children?: ReactNode }) {
   return <h3 id={slugify(textOf(children))}>{children}</h3>
 }
+
+// Canonical heading demotion actually rendered by ReactMarkdown.
+const headingComponents = { h1: SectionTitle, h2: PillarHeading }
 
 /** Engineering Approach rendered from the canonical Markdown for the language. */
 export function ApproachSection({ lang }: Props) {
@@ -36,11 +38,7 @@ export function ApproachSection({ lang }: Props) {
       className="engineering-approach screen-only"
       aria-label={ui[lang].sections.approach}
     >
-      <ReactMarkdown
-        components={{ ...headingMap, h1: SectionTitle, h2: PillarHeading }}
-      >
-        {source}
-      </ReactMarkdown>
+      <ReactMarkdown components={headingComponents}>{source}</ReactMarkdown>
     </section>
   )
 }

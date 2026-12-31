@@ -326,12 +326,23 @@ assertIncludes(
 )
 assertIncludes(
   approachSectionSource,
-  "h1: 'h2'",
+  'const headingComponents = { h1: SectionTitle, h2: PillarHeading }',
   'ApproachSection component',
 )
 assertIncludes(
   approachSectionSource,
-  "h2: 'h3'",
+  'components={headingComponents}',
+  'ApproachSection component',
+)
+// The renderers must actually demote h1→h2 and h2→h3 (no dead mapping).
+assertIncludes(
+  approachSectionSource,
+  '<h2 className="section-title">{children}</h2>',
+  'ApproachSection component',
+)
+assertIncludes(
+  approachSectionSource,
+  '<h3 id={slugify(textOf(children))}>{children}</h3>',
   'ApproachSection component',
 )
 assertIncludes(appSource, '<ApproachSection', 'App')

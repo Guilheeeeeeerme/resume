@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { resumes } from './data/resume'
 import { ui } from './data/ui'
 import { useLang } from './hooks/useLang'
@@ -58,6 +58,21 @@ function App() {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
+  }, [navOpen])
+
+  // Drawer focus: move into the outline on open, back to the toggle on close.
+  const prevNavOpen = useRef(false)
+  useEffect(() => {
+    if (navOpen) {
+      document
+        .querySelector<HTMLElement>('#sidebar .outline-item')
+        ?.focus()
+    } else if (prevNavOpen.current) {
+      document
+        .querySelector<HTMLElement>('[data-action="toggle-nav"]')
+        ?.focus()
+    }
+    prevNavOpen.current = navOpen
   }, [navOpen])
 
   // Search modal arrives in Task 4; the control is present and wired.

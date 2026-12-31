@@ -23,6 +23,7 @@ export type UiStrings = {
   footerLatest: string
   footerNote: string
   themeLabel: string
+  themeModes: { system: string; light: string; dark: string }
   langLabel: string
   navToggleLabel: string
   mostAmazingLabel: string
@@ -56,6 +57,7 @@ export const ui: Record<Lang, UiStrings> = {
     footerLatest: 'Latest version:',
     footerNote: 'Online version may be more up to date',
     themeLabel: 'Theme',
+    themeModes: { system: 'System', light: 'Light', dark: 'Dark' },
     langLabel: 'Language',
     navToggleLabel: 'Toggle navigation',
     mostAmazingLabel: 'Most amazing',
@@ -87,6 +89,7 @@ export const ui: Record<Lang, UiStrings> = {
     footerLatest: 'Versão mais recente:',
     footerNote: 'A versão online pode estar mais atualizada',
     themeLabel: 'Tema',
+    themeModes: { system: 'Sistema', light: 'Claro', dark: 'Escuro' },
     langLabel: 'Idioma',
     navToggleLabel: 'Alternar navegação',
     mostAmazingLabel: 'Mais impressionante',

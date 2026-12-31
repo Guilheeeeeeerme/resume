@@ -15,15 +15,24 @@ export function Overview({ resume, lang }: Props) {
       <p className="headline">{resume.headline}</p>
 
       <ul className="contact-chips">
-        {resume.contact.map((item) => (
-          <li key={item.label} className="chip">
-            {item.href ? (
-              <a href={item.href}>{item.label}</a>
-            ) : (
-              <span>{item.label}</span>
-            )}
-          </li>
-        ))}
+        {resume.contact.map((item) => {
+          const external = item.href?.startsWith('http') ?? false
+          return (
+            <li key={item.label} className="chip">
+              {item.href ? (
+                <a
+                  href={item.href}
+                  target={external ? '_blank' : undefined}
+                  rel={external ? 'noopener noreferrer' : undefined}
+                >
+                  {item.label}
+                </a>
+              ) : (
+                <span>{item.label}</span>
+              )}
+            </li>
+          )
+        })}
       </ul>
 
       <p className="summary">{resume.summary}</p>

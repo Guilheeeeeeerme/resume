@@ -45,6 +45,9 @@ const experienceIds = [...experienceRegion.matchAll(/id: '([^']+)'/g)].map(
 )
 
 // Per-job bullet total = printHighlights + extendedHighlights (all inline).
+// NOTE: the end marker '\n    {' relies on experience entries being indented
+// four spaces in resume.en.ts (the next sibling object). The last entry has no
+// following sibling, so region() falls back to the end of experienceRegion.
 const expectedJobBullets = experienceIds.map((id) => {
   const entry = region(experienceRegion, `id: '${id}'`, '\n    {')
   const printBlock = region(entry, 'printHighlights: [', 'extendedHighlights: [')
@@ -230,7 +233,9 @@ async function checkDirectRead(browser, baseUrl) {
           j.bullets === expectedJobBullets[i] &&
           j.extendedVisible,
       )
-    const pillarsOk = expected.pillars.every((p) => dom.pillars.includes(p))
+    const pillarsOk =
+      expected.pillars.length === 5 &&
+      expected.pillars.every((p) => dom.pillars.includes(p))
     const pass =
       jobsOk &&
       dom.details === 0 &&

@@ -18,6 +18,10 @@ export function useScrollSpy(ids: string[]): string {
       }
       if (!next) {
         // Fallback for fast scrolls / gaps: last anchor above the reading line.
+        // Also covers a short final section (e.g. Education): at maximum scroll
+        // its top may never reach the reading line and it may not intersect the
+        // observer band, so we still resolve it by position rather than leaving
+        // the previous section marked active.
         for (const id of ids) {
           const el = document.getElementById(id)
           if (el && el.getBoundingClientRect().top <= 160) next = id
