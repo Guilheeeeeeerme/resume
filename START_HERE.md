@@ -1,50 +1,54 @@
-# Resume Session — Start Here
+# Currículo — ponto de partida
 
-Last session: 2026-08-19
-Resume from where we left off.
+## Estado público atual
 
-## Quick Status
+Atualização de conteúdo: 2026-12-31.
 
-| Platform | Account Created? | Profile Updated? | Human Intervention |
-|----------|-------------------|------------------|--------------------|
-| Indeed | Yes | Partial | None for access; keep current email unchanged |
-| Arc.dev | No | No | Sign in; choose Google account if prompted |
-| Toptal | No | No | Wait for follow-up / account invite |
-| Lemon.io | Yes | Partial | No immediate step unless Lemon requests edits |
-| Strider | Yes | Partial | Review profile wording against source only |
-| Turing | Yes | Partial | Manual dashboard edits required |
-| Workana | Yes | Partial | Manual profile edits required |
+- O posicionamento `Software Engineer · Agent-Ready Systems` está registrado no modelo factual.
+- A seção `Engineering Approach` consome diretamente seu documento Markdown canônico.
+- A documentação pública usa este mapa no lugar do antigo acompanhamento operacional.
+- A verificação final de impressão, o arquivamento do PDF e a publicação da versão atual pertencem ao fluxo de release.
 
-## First Thing To Do
+**Site público:** https://guilheeeeeeerme.github.io/resume/
 
-1. **Indeed cleanup**:
-   → Keep the current logged-in account exactly as-is
-   → Do not change the Indeed email
-   → Continue replacing legacy resume sections from `resume.ts` / LinkedIn only if needed
+## Mapa das fontes canônicas
 
-2. **Arc.dev account verification**:
-   → Sign in to the intended Arc account
-   → If Google account selection/approval appears, choose the correct account manually
+| Arquivo | Responsabilidade |
+| --- | --- |
+| `src/data/resume.ts` | Dados factuais renderizados no site e no PDF. |
+| `docs/ENGINEERING_APPROACH.md` | Narrativa detalhada importada diretamente pelo componente web. |
+| `docs/PROFILE_DECISIONS.md` | Decisões públicas duráveis e limites de divulgação. |
+| `START_HERE.md` | Estado atual, mapa das fontes e comandos de verificação. |
+| `RESUME_CLARIFICATIONS.md` | Somente dúvidas factuais publicáveis ainda abertas. |
+| `OUTSOURCING_PLATFORMS.md` | Referência pública de alto nível, sem acompanhamento operacional. |
+| `README.md` | Instruções de manutenção, desenvolvimento e impressão. |
 
-3. **Manual platforms**:
-   → Turing: finish dashboard updates manually
-   → Workana: finish profile updates manually
+## Verificação
 
-4. **Wait states**:
-   → Lemon.io: under review / paused
-   → Toptal: wait for follow-up or account invite
+Execute as validações de conteúdo e aplicação:
 
-## Key Files
-- Resume app: `/home/ferre/Projects/resume/src/`
-- PDF: `versions/guilherme-ferreira-resume-2026-08-19.pdf`
-- Live: https://guilheeeeeeerme.github.io/resume/
-- LinkedIn: https://www.linkedin.com/in/guilheeeeeeerme/
+```bash
+npm ci
+npm run content:test
+npm run lint
+npm run build
+```
 
-## Session Goal (Remaining)
-- [ ] Indeed: finish source-of-truth-only cleanup without changing account email
-- [ ] Arc.dev: verify the intended account and reach the talent profile
-- [ ] Strider: reconcile visible profile wording with `resume.ts` / LinkedIn only
-- [ ] Turing: finish manual profile fixes
-- [ ] Workana: finish manual profile fixes
-- [ ] Monitor Lemon.io review / paused status
-- [ ] Monitor Toptal follow-up
+Para conferir os PDFs, deixe o preview em execução em um terminal:
+
+```bash
+npm run preview -- --host 127.0.0.1 --port 4173
+```
+
+Em outro terminal, execute os formatos separadamente:
+
+```bash
+npm run print:a4
+npm run print:letter
+```
+
+Os resultados devem preservar fatos e legibilidade em uma ou duas páginas, sem overflow horizontal. `Engineering Approach`, detalhes expandidos e controles interativos ficam fora da impressão.
+
+## Próxima sessão de design visual
+
+Revisar hierarquia visual, espaçamento, responsividade e quebras de página sem alterar os fatos aprovados ou os limites de divulgação. A sessão não deve remover experiências nem reduzir tipografia para forçar uma página.

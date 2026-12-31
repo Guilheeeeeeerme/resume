@@ -1,44 +1,14 @@
-# Résumé clarifications
+# Esclarecimentos factuais do currículo
 
-Internal notes only. Not published with the site. Do not invent answers — confirm with Guilherme.
+Este arquivo é público e registra apenas dúvidas factuais ainda abertas que podem ser discutidas sem contexto privado. Não registre respostas inferidas: confirme com Guilherme antes de alterar as fontes canônicas.
 
-## Confirmed from latest source paste (2026-08-06)
+Decisões aprovadas não são reabertas aqui; consulte `docs/PROFILE_DECISIONS.md`.
 
-- LinkedIn path is `guilheeeeeeerme` (confirmed by user; paste’s `guilherme-ferreira-30141548` was incorrect).
-- Preferred email is `guilhermesin2011@gmail.com` (replaces `ferreiraga@outlook.com`).
-- WhatsApp contact removed from public résumé.
-- MachineMetrics: “Led the implementation of Waiting For Work (WFW)” — kept as stated.
-- Mariner: “Promoted Docker adoption … through technical guidance” — kept as stated (stronger than prior “helped standardize”).
-- RZX: “key contributor” — kept as stated (prior wording was “primary contributor”).
+## Questões abertas
 
-## Needs confirmation
-
-| Topic | Current handling | Question |
+| Tema | Tratamento atual | Questão |
 | --- | --- | --- |
-| Career length “10+ years” | Kept | Career start listed as Jan 2016. Confirm whether intern months count toward “10+ years” and whether the claim should stay year-based only. |
-| Education dates | Omitted | Graduation year / exchange dates? Useful for print density decisions. |
-| Portuguese | Kept on résumé (Native) | Latest paste listed English only. Confirm Portuguese should remain (assumed yes from prior résumé + location). |
-| B2ML “Technical Lead” | Kept in title and bullets | Scope: people lead, tech lead for one platform, or both? Team size unknown — not stated. |
-| B2ML “certification processes” | Kept | Which certifications / standards (PCI, local regs, vendor certs)? Do not name without confirmation. |
-| RZX consultant overlap | Kept as sequential narrative | Did consulting overlap with B2ML (Jan 2019+)? Dates/intensity unclear. |
-| MachineMetrics “Own technical design” | Kept as “for assigned features” | Confirm this is feature-level ownership, not org-wide architecture ownership. |
-| Hasura / Keycloak in skills | Role tech stacks only | Prior skills list included Hasura & Keycloak under Backend; latest skills section omitted them. Kept only on role technology lines. |
-| Ionic, Redux, NgRx | Kept in Frontend skills | No role-level evidence in experience bullets — confirm still accurate to list. |
-| Bitbucket Pipelines | Kept in Cloud & DevOps | Which role used Bitbucket Pipelines? |
-| Per-tech years / expertise levels | **Removed from résumé** | User asked to undo years. Do not re-add until they provide confirmed numbers. |
+| Escopo de liderança na B2ML | O título `Technical Lead` e a mentoria de engenheiros permanecem no currículo. | A atuação combinou liderança de pessoas e liderança técnica da plataforma, ou apenas uma dessas responsabilidades? Não inferir tamanho de equipe. |
+| Continuidade da consultoria RZX | A experiência principal termina em `Dec 2018`; um destaque informa continuidade como consultor após a transição do produto. | Essa consultoria se sobrepôs ao período iniciado em `Jan 2019` na B2ML? Se sim, qual representação de datas reflete corretamente a atuação? |
 
-## Print vs website-only
-
-Print now uses the full bullet set from the source paste (unmerged). Website `extendedHighlights` keep role stack notes and minor extra context only:
-
-- MachineMetrics: scheduling/execution note; stack note.
-- Creed / Mariner / B2ML / RZX: stack notes; Mariner pipeline note; B2ML payment/transport nuance.
-
-Print spacing tightened slightly so the fuller content still fits one page.
-
-## Conflicts resolved
-
-- LinkedIn URL → `https://www.linkedin.com/in/guilheeeeeeerme/` (user-confirmed over paste).
-- Contact → no WhatsApp.
-- Summary → latest wording, slightly tightened for one page (same facts).
-- Experience bullets → latest paste, with light merging for print length only.
+Novas entradas devem conter somente fatos publicáveis, o tratamento atual e uma pergunta objetiva ainda sem resposta.

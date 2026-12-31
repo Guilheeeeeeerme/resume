@@ -221,7 +221,7 @@ git commit -m "add canonical engineering approach section"
 - Consumes: canonical data and approach from Tasks 1–2.
 - Produces: a public documentation map with no stale job-search state.
 
-- [ ] **Step 1: Add failing documentation checks**
+- [x] **Step 1: Add failing documentation checks**
 
 Extend `content-validate.mjs` to require the canonical file map in `README.md` and current-state references in `START_HERE.md`.
 
@@ -236,7 +236,7 @@ Assert that `START_HERE.md` and `OUTSOURCING_PLATFORMS.md` do not contain:
 Run: `npm run content:test`
 Expected: FAIL on the old tracking content.
 
-- [ ] **Step 2: Write the sanitized documentation**
+- [x] **Step 2: Write the sanitized documentation**
 
 - `docs/PROFILE_DECISIONS.md`: durable public decisions from the spec, including disclosure boundaries without naming private entities.
 - `START_HERE.md`: current public status, canonical file map, verification commands, live URL, and next visual-design session; no availability or platform-application state.
@@ -244,14 +244,14 @@ Expected: FAIL on the old tracking content.
 - `OUTSOURCING_PLATFORMS.md`: retain a sanitized high-level public profile reference, removing rates, availability, account/application status, and operational next steps.
 - `README.md`: document canonical responsibilities, `npm run content:test`, direct Markdown rendering, and the two-page print limit.
 
-- [ ] **Step 3: Verify sanitized docs**
+- [x] **Step 3: Verify sanitized docs**
 
 Run: `npm run content:test`
 Expected: PASS.
 
 Manually compare the four rewritten documents against Global Constraints. Expected: no private names, rates, availability, account status, or stale platform instructions.
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add docs/PROFILE_DECISIONS.md START_HERE.md RESUME_CLARIFICATIONS.md OUTSOURCING_PLATFORMS.md README.md scripts/content-validate.mjs
