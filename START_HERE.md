@@ -7,7 +7,9 @@ Atualização de conteúdo: 2026-12-31.
 - O posicionamento `Software Engineer · Agent-Ready Systems` está registrado no modelo factual.
 - A seção `Engineering Approach` consome diretamente seu documento Markdown canônico.
 - A documentação pública usa este mapa no lugar do antigo acompanhamento operacional.
-- A verificação final de impressão, o arquivamento do PDF e a publicação da versão atual pertencem ao fluxo de release.
+- A verificação local de 2026-12-31 passou para conteúdo, lint, build, limite de páginas e PDFs reais em A4 e US Letter, com duas páginas em cada formato.
+- O PDF Letter está arquivado em `versions/guilherme-ferreira-resume-2026-12-31.pdf`.
+- O release está preparado para revisão independente; este estado local não registra deploy nem verificação do site ao vivo.
 
 **Site público:** https://guilheeeeeeerme.github.io/resume/
 
@@ -48,6 +50,10 @@ npm run print:letter
 ```
 
 Os resultados devem preservar fatos e legibilidade em uma ou duas páginas, sem overflow horizontal. `Engineering Approach`, detalhes expandidos e controles interativos ficam fora da impressão.
+
+## Follow-up da toolchain de desenvolvimento
+
+O `npm audit` de 2026-12-31 confirmou o follow-up pré-existente de vulnerabilidades em dependências de desenvolvimento. Avaliar e aplicar upgrades em uma tarefa separada, com nova verificação; este release preparado não altera essas dependências.
 
 ## Próxima sessão de design visual
 

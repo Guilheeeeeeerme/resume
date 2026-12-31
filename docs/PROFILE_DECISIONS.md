@@ -58,6 +58,13 @@ Métodos lideram as competências. Referências a plugins e frameworks de workfl
 - Fatos não são removidos e a tipografia não é reduzida apenas para forçar uma página.
 - O refinamento visual amplo pertence a uma sessão futura de design.
 
+## Estado do release em 2026-12-31
+
+- As verificações locais de conteúdo, lint, build, limite de páginas e PDFs reais em A4 e US Letter passaram; cada formato tem duas páginas.
+- O PDF Letter verificado está arquivado em `versions/guilherme-ferreira-resume-2026-12-31.pdf`.
+- O release está preparado para revisão independente. Deploy e verificação do site ao vivo não são declarados neste estado local.
+- O follow-up pré-existente de auditoria da toolchain de desenvolvimento permanece aberto: `npm audit` relatou vulnerabilidades em dependências de desenvolvimento. Avaliação e upgrades pertencem a uma tarefa separada; este release não altera essas dependências.
+
 ## Limites de divulgação e atuação
 
 Não publicar contexto privado de emprego, nomes de clientes não públicos, disponibilidade, valores, situação de contas ou candidaturas, nem instruções operacionais para plataformas. O raciocínio privado usado para decidir omissões também fica fora deste repositório.

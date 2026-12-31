@@ -312,7 +312,7 @@ git add scripts/print-page-count.mjs scripts/print-page-count.test.mjs scripts/p
 git commit -m "allow two-page resume print validation"
 ```
 
-### Task 5: Full Verification, PDF Archive, and Deployment
+### Task 5: Full Verification and PDF Archive
 
 **Files:**
 - Create: `versions/guilherme-ferreira-resume-2026-12-31.pdf`
@@ -320,10 +320,10 @@ git commit -m "allow two-page resume print validation"
 - Modify: `docs/PROFILE_DECISIONS.md`
 
 **Interfaces:**
-- Consumes: all previous tasks and `.github/workflows/deploy.yml`.
-- Produces: the verified public site and archived Letter PDF.
+- Consumes: all previous tasks and the existing print-validation setup.
+- Produces: locally verified release artifacts ready for the independent whole-branch review. Deployment is controller-only after that review.
 
-- [ ] **Step 1: Run clean local verification**
+- [x] **Step 1: Run clean local verification**
 
 Run in order:
 
@@ -337,7 +337,7 @@ node --test scripts/print-page-count.test.mjs
 
 Expected: every command PASS.
 
-- [ ] **Step 2: Validate real A4 and Letter PDFs**
+- [x] **Step 2: Validate real A4 and Letter PDFs**
 
 Start `npm run preview -- --host 127.0.0.1 --port 4173` in the background.
 
@@ -352,33 +352,31 @@ Expected for both: `pageCount` is 1 or 2, `pass=true`, `overflowX=false`, intera
 
 Inspect both PDFs visually. Expected: readable text, sensible page breaks, no clipped content, no empty trailing page, and no Engineering Approach section.
 
-- [ ] **Step 3: Archive the PDF and finish public session state**
+- [x] **Step 3: Archive the PDF and finish public session state**
 
 Copy `print-output/resume-letter.pdf` to `versions/guilherme-ferreira-resume-2026-12-31.pdf`.
 
-Update `START_HERE.md` and `docs/PROFILE_DECISIONS.md` with the 2026-12-31 implementation state and the future visual-design task. Do not include private context.
+Update `START_HERE.md` and `docs/PROFILE_DECISIONS.md` with the 2026-12-31 implementation state, the future visual-design task, and the pre-existing development-toolchain audit follow-up. Describe a prepared release without claiming deployment or live verification that has not happened. Do not include private context.
 
-- [ ] **Step 4: Perform the final disclosure and diff review**
+- [x] **Step 4: Perform the final disclosure and diff review**
 
 Run `npm run content:test` and scan all tracked public files for private terms supplied only from the vault. Do not write those terms into scripts, plans, documentation, shell history files, or committed content.
 
 Run `git diff --check` and inspect the complete diff. Expected: no whitespace errors, no private disclosure, no unapproved metrics, no LinkedIn changes, and no unrelated modifications.
 
-- [ ] **Step 5: Commit the release artifacts**
+- [x] **Step 5: Commit the release artifacts**
 
 ```bash
-git add versions/guilherme-ferreira-resume-2026-12-31.pdf START_HERE.md docs/PROFILE_DECISIONS.md
-git commit -m "publish agent-ready resume content"
+git add docs/superpowers/plans/2026-12-31-agent-ready-positioning.md versions/guilherme-ferreira-resume-2026-12-31.pdf START_HERE.md docs/PROFILE_DECISIONS.md
+git commit -m "prepare agent-ready resume release"
 ```
 
-- [ ] **Step 6: Deploy and verify GitHub Pages**
-
-Run: `git push origin main`.
-
-Get the newest run with `gh run list --workflow "Deploy to GitHub Pages" --branch main --limit 1`, then run `gh run watch <run-id> --exit-status` for that run.
-
-Expected: workflow concludes with success.
-
-Fetch `https://guilheeeeeeerme.github.io/resume/` after deployment. Expected: the new headline is visible, the canonical Engineering Approach is present on screen, project names/URLs are updated, and no private content appears.
+- [x] **Step 6: Confirm readiness for the final review**
 
 Run `git status --short`. Expected: no leftover tracked changes; generated `print-output/` remains ignored.
+
+Report the commit, test evidence, and any concerns to the controller. Do not push or deploy; the controller will do that only after the independent whole-branch review and the branch-finishing workflow.
+
+## Controller-Only Deployment After Final Review
+
+After the whole-branch review is clean, use the branch-finishing workflow and the user's existing GitHub Pages authorization to publish the branch to `main` with the correct ref mapping. Watch `Deploy to GitHub Pages` to success, then verify the live headline, canonical Engineering Approach, project names/URLs, and absence of private content.
