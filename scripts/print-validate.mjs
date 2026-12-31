@@ -13,6 +13,7 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright'
+import { isPrintPageCountAllowed } from './print-page-count.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const outDir = path.join(__dirname, '..', 'print-output')
@@ -77,6 +78,7 @@ async function validateFormat(browser, baseUrl, formatKey) {
     const toolbar = document.querySelector('.toolbar')
     const moreBtns = [...document.querySelectorAll('.more-btn')]
     const extended = [...document.querySelectorAll('.job-extended')]
+    const engineeringApproach = document.querySelector('.engineering-approach')
     const resume = document.querySelector('.resume')
     const cs = resume ? getComputedStyle(resume) : null
     return {
@@ -87,6 +89,9 @@ async function validateFormat(browser, baseUrl, formatKey) {
       extendedHidden:
         extended.length === 0 ||
         extended.every((el) => getComputedStyle(el).display === 'none'),
+      engineeringApproachHidden:
+        !engineeringApproach ||
+        getComputedStyle(engineeringApproach).display === 'none',
       resumeBg: cs?.backgroundColor ?? null,
       resumeColor: cs?.color ?? null,
       overflowX: resume ? resume.scrollWidth > resume.clientWidth + 1 : false,
@@ -95,11 +100,12 @@ async function validateFormat(browser, baseUrl, formatKey) {
 
   await page.close()
 
-  const okPages = pageCount === 1
+  const okPages = isPrintPageCountAllowed(pageCount)
   const okPrintChrome =
     printChecks.toolbarHidden &&
     printChecks.moreHidden &&
-    printChecks.extendedHidden
+    printChecks.extendedHidden &&
+    printChecks.engineeringApproachHidden
 
   const result = {
     format: format.name,

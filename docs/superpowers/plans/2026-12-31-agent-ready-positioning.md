@@ -271,7 +271,7 @@ git commit -m "sanitize public resume source of truth"
 - Produces: `isPrintPageCountAllowed(pageCount: number | null): boolean` in `scripts/print-page-count.mjs`.
 - Consumes: the real PDF page count parsed by `scripts/print-validate.mjs`.
 
-- [ ] **Step 1: Write failing page-count unit tests**
+- [x] **Step 1: Write failing page-count unit tests**
 
 Create `scripts/print-page-count.test.mjs` using `node:test` and `node:assert/strict`. Import `isPrintPageCountAllowed` and assert:
 
@@ -281,20 +281,20 @@ Create `scripts/print-page-count.test.mjs` using `node:test` and `node:assert/st
 Run: `node --test scripts/print-page-count.test.mjs`
 Expected: FAIL because the module does not exist.
 
-- [ ] **Step 2: Implement the page-count rule**
+- [x] **Step 2: Implement the page-count rule**
 
 Create `isPrintPageCountAllowed(pageCount)` returning true only for integer `1` or `2`.
 
 Run: `node --test scripts/print-page-count.test.mjs`
 Expected: PASS.
 
-- [ ] **Step 3: Wire the rule and update user-facing print copy**
+- [x] **Step 3: Wire the rule and update user-facing print copy**
 
 Import the function in `scripts/print-validate.mjs` and replace the one-page `okPages` check. Extend `printChecks` to assert `.engineering-approach` is hidden in print and include that result in `okPrintChrome`.
 
 Update the toolbar hint to say print/PDF supports up to two pages on A4 and US Letter. Change `print:test` in `package.json` to `node scripts/print-validate.mjs` so it actually tests both formats as documented.
 
-- [ ] **Step 4: Run focused checks**
+- [x] **Step 4: Run focused checks**
 
 Run: `node --test scripts/print-page-count.test.mjs`
 Expected: PASS.
@@ -305,7 +305,7 @@ Expected: PASS.
 Run: `npm run build`
 Expected: PASS.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add scripts/print-page-count.mjs scripts/print-page-count.test.mjs scripts/print-validate.mjs src/App.tsx package.json

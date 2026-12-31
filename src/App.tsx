@@ -27,7 +27,7 @@ function App() {
         <ThemeToggle mode={mode} onCycle={cycleMode} />
         <PrintButton />
         <p className="toolbar-hint">
-          Print / Save as PDF targets one page on US Letter.
+          Print / Save as PDF supports up to two pages on A4 and US Letter.
         </p>
       </div>
 
