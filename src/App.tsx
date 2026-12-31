@@ -15,6 +15,7 @@ import { ApproachSection } from './components/ApproachSection'
 import { ProjectsSection } from './components/ProjectsSection'
 import { SkillsSection } from './components/SkillsSection'
 import { EducationSection } from './components/EducationSection'
+import { SearchModal } from './components/SearchModal'
 
 function App() {
   // Exactly one instance of each stateful hook; passed down via props.
@@ -24,6 +25,7 @@ function App() {
   const t = ui[lang]
 
   const [navOpen, setNavOpen] = useState(false)
+  const [searchOpen, setSearchOpen] = useState(false)
 
   const pillars = useMemo(() => approachPillars(lang), [lang])
   const jobIds = useMemo(() => resume.experience.map((j) => j.id), [resume])
@@ -75,9 +77,27 @@ function App() {
     prevNavOpen.current = navOpen
   }, [navOpen])
 
-  // Search modal arrives in Task 4; the control is present and wired.
-  const openSearch = () => {
-    /* placeholder — Task 4 builds the ⌘K modal */
+  // ⌘K / Ctrl+K opens search from anywhere.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault()
+        setSearchOpen(true)
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
+
+  // Search jump: close the modal, then navigate to the anchor exactly like
+  // a sidebar link (native hash scroll: smooth, auto under reduced motion).
+  // Deferred one tick so the modal unmounts and unlocks body scroll first.
+  const jumpTo = (anchor: string) => {
+    setSearchOpen(false)
+    setNavOpen(false)
+    window.setTimeout(() => {
+      window.location.hash = anchor
+    }, 0)
   }
 
   const printedOn = new Date().toLocaleDateString(
@@ -97,7 +117,7 @@ function App() {
         setLang={setLang}
         mode={mode}
         cycleMode={cycleMode}
-        onSearchOpen={openSearch}
+        onSearchOpen={() => setSearchOpen(true)}
         onToggleNav={() => setNavOpen((open) => !open)}
         navOpen={navOpen}
       />
@@ -141,6 +161,13 @@ function App() {
           aria-hidden="true"
         />
       )}
+
+      <SearchModal
+        lang={lang}
+        open={searchOpen}
+        onClose={() => setSearchOpen(false)}
+        onJump={jumpTo}
+      />
     </>
   )
 }

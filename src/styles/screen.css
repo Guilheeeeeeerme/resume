@@ -702,6 +702,106 @@ a {
   z-index: 55;
 }
 
+/* ── Search modal (⌘K) ── */
+.search-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 12vh 16px 16px;
+  background: var(--overlay);
+}
+
+.search-modal {
+  display: flex;
+  flex-direction: column;
+  width: min(600px, 100%);
+  max-height: min(480px, 76vh);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.25);
+  overflow: hidden;
+}
+
+.search-input {
+  appearance: none;
+  border: none;
+  border-bottom: 1px solid var(--border-soft);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 16px;
+  padding: 14px 16px;
+  outline: none;
+}
+
+.search-input::placeholder {
+  color: var(--text-secondary);
+}
+
+.search-results {
+  list-style: none;
+  margin: 0;
+  padding: 6px;
+  overflow-y: auto;
+}
+
+.search-result {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.search-result[aria-selected='true'] {
+  background: var(--active);
+}
+
+.search-result-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.search-result-title {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.search-result-section {
+  flex-shrink: 0;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-secondary);
+}
+
+.search-result-snippet {
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+.search-empty {
+  padding: 16px;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.search-hint {
+  border-top: 1px solid var(--border-soft);
+  padding: 8px 16px;
+  font-size: 11.5px;
+  color: var(--text-secondary);
+}
+
 /* ── Responsive ── */
 @media (max-width: 1023px) {
   .shell {
@@ -754,6 +854,10 @@ a {
     transform: translateX(0);
     visibility: visible;
     transition: transform 0.2s ease, visibility 0s;
+  }
+
+  .search-overlay {
+    padding: 8vh 12px 12px;
   }
 }
 

@@ -26,6 +26,14 @@ const approachEnSource = readFileSync(
   new URL('../docs/ENGINEERING_APPROACH.md', import.meta.url),
   'utf8',
 )
+const approachPtSource = readFileSync(
+  new URL('../docs/ENGINEERING_APPROACH.pt-BR.md', import.meta.url),
+  'utf8',
+)
+const uiSource = readFileSync(
+  new URL('../src/data/ui.ts', import.meta.url),
+  'utf8',
+)
 
 function region(source, startMarker, endMarker) {
   const start = source.indexOf(startMarker)
@@ -81,6 +89,27 @@ const expected = {
     .slice(0, 5)
     .map((m) => m[1].trim()),
 }
+
+// Search expectations derived from the data: the project whose summary carries
+// the pinned "Eval publish gate" capability, and the no-results copy per language.
+const projectsRegion = region(enSource, 'projects: [', 'skills: [')
+const projectIds = [...projectsRegion.matchAll(/id: '([^']+)'/g)].map((m) => m[1])
+const evalGateProject = projectIds
+  .map((id) => ({ id, entry: region(projectsRegion, `id: '${id}'`, '\n    {') }))
+  .find(({ entry }) => entry.includes('Eval publish gate'))
+const evalGateName = evalGateProject
+  ? (/name: '([^']+)'/.exec(evalGateProject.entry)?.[1] ?? '')
+  : ''
+
+const NO_RESULTS_EN =
+  /searchNoResults: '([^']+)'/.exec(region(uiSource, 'en: {', 'pt: {'))?.[1] ?? ''
+const NO_RESULTS_PT =
+  /searchNoResults: '([^']+)'/.exec(region(uiSource, 'pt: {', null))?.[1] ?? ''
+
+// First PT pillar heading and its first word as a PT search term.
+const ptFirstPillar =
+  [...approachPtSource.matchAll(/^## (.+)$/gm)][0]?.[1].trim() ?? ''
+const ptSearchTerm = ptFirstPillar.split(' ')[0].toLowerCase()
 
 const PT_SECTIONS = {
   experience: 'Experiência',
@@ -351,10 +380,27 @@ async function checkMobile(browser, baseUrl) {
       )
       .then(() => true)
       .catch(() => false)
+
+    // Search modal at 375px: opens, no horizontal overflow, Esc closes.
+    await page.keyboard.press('Control+k')
+    const searchOpenOk = await dialogVisible(page)
+    const overflowSearch = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth + 1,
+    )
+    await page.keyboard.press('Escape')
+    const searchClosedOk = await dialogGone(page)
+
     record(
       'mobile 375×812: no overflow, drawer opens/closes',
-      !overflowClosed && toggleVisible && openOk && !overflowOpen && closedOk,
-      `overflowClosed=${overflowClosed} toggleVisible=${toggleVisible} open=${openOk} overflowOpen=${overflowOpen} closed=${closedOk}`,
+      !overflowClosed &&
+        toggleVisible &&
+        openOk &&
+        !overflowOpen &&
+        closedOk &&
+        searchOpenOk &&
+        !overflowSearch &&
+        searchClosedOk,
+      `overflowClosed=${overflowClosed} toggleVisible=${toggleVisible} open=${openOk} overflowOpen=${overflowOpen} closed=${closedOk} search=${searchOpenOk}/overflow=${overflowSearch}/closed=${searchClosedOk}`,
     )
   } finally {
     await context.close()
@@ -460,6 +506,275 @@ async function checkPt(browser, baseUrl) {
   }
 }
 
+// Shared helpers for the search checks.
+async function dialogVisible(page) {
+  return page
+    .waitForSelector('[role="dialog"]', { state: 'visible', timeout: 3000 })
+    .then(() => true)
+    .catch(() => false)
+}
+
+async function dialogGone(page) {
+  return page
+    .waitForSelector('[role="dialog"]', { state: 'hidden', timeout: 3000 })
+    .then(() => true)
+    .catch(() => false)
+}
+
+async function scrolledTo(page, anchor) {
+  return page
+    .waitForFunction(
+      (id) => {
+        const el = document.getElementById(id)
+        if (!el) return false
+        const top = el.getBoundingClientRect().top
+        return top >= 0 && top <= 160
+      },
+      anchor,
+      { timeout: 5000 },
+    )
+    .then(() => true)
+    .catch(() => false)
+}
+
+// The jump sets the hash one tick after closing (body scroll unlock first).
+async function hashBecomes(page, expected) {
+  return page
+    .waitForFunction((h) => window.location.hash === h, expected, {
+      timeout: 3000,
+    })
+    .then(() => true)
+    .catch(() => false)
+}
+
+// (l) ⌘K search: Ctrl+K opens, Toptal ranks first, Enter/click jump and close,
+// Eval publish gate finds Concurseria, no-match copy, Esc closes + focus restore.
+async function checkSearch(browser, baseUrl) {
+  const context = await browser.newContext({
+    viewport: { width: 1280, height: 900 },
+  })
+  try {
+    const page = await context.newPage()
+    await page.goto(baseUrl, { waitUntil: 'networkidle' })
+    await page.waitForSelector('.job', { timeout: 10000 })
+
+    await page.keyboard.press('Control+k')
+    const openOk = await dialogVisible(page)
+    if (!openOk) {
+      record('search: Ctrl+K opens dialog', false, 'dialog never appeared')
+      return
+    }
+    const inputFocused = await page.evaluate(
+      () =>
+        document.activeElement?.getAttribute('data-action') === 'search-input',
+    )
+    const emptyResults = await page
+      .locator('[data-action="search-result"]')
+      .count()
+
+    // Toptal: title match must rank first and carry the #toptal anchor.
+    await page.locator('[data-action="search-input"]').fill('Toptal')
+    const toptalResult = page.locator(
+      '[data-action="search-result"][data-anchor="toptal"]',
+    )
+    const toptalListed = await toptalResult
+      .waitFor({ state: 'visible', timeout: 3000 })
+      .then(() => true)
+      .catch(() => false)
+    const firstAnchor = toptalListed
+      ? await page
+          .locator('[data-action="search-result"]')
+          .first()
+          .getAttribute('data-anchor')
+      : null
+    // ↑/↓ move the active option (aria-activedescendant on the combobox).
+    const input = page.locator('[data-action="search-input"]')
+    await page.keyboard.press('ArrowDown')
+    const downActive = await input.getAttribute('aria-activedescendant')
+    await page.keyboard.press('ArrowUp')
+    const upActive = await input.getAttribute('aria-activedescendant')
+    await page.keyboard.press('Enter')
+    const enterClosed = await dialogGone(page)
+    const enterHashOk = await hashBecomes(page, '#toptal')
+    const enterHash = new URL(page.url()).hash
+    const enterScrolled = await scrolledTo(page, 'toptal')
+
+    // Eval publish gate → Concurseria project, jumped by click.
+    await page.click('[data-action="open-search"]')
+    const reopened = await dialogVisible(page)
+    await page
+      .locator('[data-action="search-input"]')
+      .fill('Eval publish gate')
+    const gateResult = page.locator(
+      `[data-action="search-result"][data-anchor="${evalGateProject?.id}"]`,
+    )
+    const gateListed = await gateResult
+      .waitFor({ state: 'visible', timeout: 3000 })
+      .then(() => true)
+      .catch(() => false)
+    const gateTitle = gateListed
+      ? ((await gateResult.textContent()) ?? '')
+      : ''
+    if (gateListed) await gateResult.click()
+    const clickClosed = await dialogGone(page)
+    const clickHashOk = await hashBecomes(
+      page,
+      `#${evalGateProject?.id ?? ''}`,
+    )
+    const clickHash = new URL(page.url()).hash
+    const clickScrolled = await scrolledTo(page, evalGateProject?.id ?? '')
+
+    // No-match copy, then Esc closes and focus returns to the trigger button.
+    await page.click('[data-action="open-search"]')
+    await dialogVisible(page)
+    await page
+      .locator('[data-action="search-input"]')
+      .fill('zzz-no-match-999')
+    const emptyText = await page
+      .waitForFunction(
+        (copy) =>
+          [...document.querySelectorAll('[role="dialog"] *')].some(
+            (el) => el.children.length === 0 && el.textContent.trim() === copy,
+          ),
+        NO_RESULTS_EN,
+        { timeout: 3000 },
+      )
+      .then(() => true)
+      .catch(() => false)
+    await page.keyboard.press('Escape')
+    const escClosed = await dialogGone(page)
+    const focusRestored = await page.evaluate(
+      () =>
+        document.activeElement?.getAttribute('data-action') === 'open-search',
+    )
+
+    // Dark theme: the modal follows the Notion-dark tokens.
+    await page.click('[data-action="cycle-theme"]')
+    await page.click('[data-action="cycle-theme"]')
+    await page.click('[data-action="open-search"]')
+    await dialogVisible(page)
+    const darkBg = await page.evaluate(() => {
+      const modal = document.querySelector('.search-modal')
+      return modal ? getComputedStyle(modal).backgroundColor : ''
+    })
+    await page.keyboard.press('Escape')
+    await dialogGone(page)
+
+    const pass =
+      inputFocused &&
+      emptyResults === 0 &&
+      toptalListed &&
+      firstAnchor === 'toptal' &&
+      downActive === 'search-option-1' &&
+      upActive === 'search-option-0' &&
+      enterClosed &&
+      enterHashOk &&
+      enterScrolled &&
+      reopened &&
+      gateListed &&
+      gateTitle.includes(evalGateName) &&
+      clickClosed &&
+      clickHashOk &&
+      clickScrolled &&
+      emptyText &&
+      escClosed &&
+      focusRestored &&
+      darkBg === 'rgb(25, 25, 25)'
+    record(
+      'search: Ctrl+K, Toptal rank/jump, Eval publish gate → Concurseria, no-match, Esc',
+      pass,
+      `inputFocused=${inputFocused} emptyResults=${emptyResults} toptal=${toptalListed} first=${firstAnchor} arrows=${downActive}/${upActive} enter=${enterClosed}/${enterHash}/${enterScrolled} gate=${gateListed} gateTitle=${gateTitle.includes(evalGateName)} click=${clickClosed}/${clickHash}/${clickScrolled} noMatch=${emptyText} esc=${escClosed} focusRestored=${focusRestored} darkBg=${darkBg}`,
+    )
+  } finally {
+    await context.close()
+  }
+}
+
+// (m) PT search: Meta+K opens, PT pillar term finds the pillar anchor, PT copy.
+async function checkSearchPt(browser, baseUrl) {
+  const context = await browser.newContext({
+    viewport: { width: 1280, height: 900 },
+  })
+  try {
+    const page = await context.newPage()
+    await page.goto(`${baseUrl}?lang=pt`, { waitUntil: 'networkidle' })
+    await page.waitForSelector('.job', { timeout: 10000 })
+
+    // Expected anchor = the rendered id of the h3 carrying the first PT pillar.
+    const pillarAnchor = await page.evaluate((heading) => {
+      const h3 = [...document.querySelectorAll('.engineering-approach h3')].find(
+        (h) => h.textContent.trim() === heading,
+      )
+      return h3?.id ?? ''
+    }, ptFirstPillar)
+
+    await page.keyboard.press('Meta+k')
+    const openOk = await dialogVisible(page)
+    if (!openOk || !pillarAnchor || !ptSearchTerm) {
+      record(
+        'search PT: Meta+K opens, pillar term finds pillar, PT no-match copy',
+        false,
+        `open=${openOk} pillarAnchor=${JSON.stringify(pillarAnchor)} term=${JSON.stringify(ptSearchTerm)}`,
+      )
+      return
+    }
+    await page
+      .locator('[data-action="search-input"]')
+      .fill(ptSearchTerm)
+    const pillarResult = page.locator(
+      `[data-action="search-result"][data-anchor="${pillarAnchor}"]`,
+    )
+    const listed = await pillarResult
+      .waitFor({ state: 'visible', timeout: 3000 })
+      .then(() => true)
+      .catch(() => false)
+    const firstAnchor = listed
+      ? await page
+          .locator('[data-action="search-result"]')
+          .first()
+          .getAttribute('data-anchor')
+      : null
+    await page.keyboard.press('Enter')
+    const closed = await dialogGone(page)
+    const hashOk = await hashBecomes(page, `#${pillarAnchor}`)
+    const hash = new URL(page.url()).hash
+    const scrolled = await scrolledTo(page, pillarAnchor)
+
+    await page.click('[data-action="open-search"]')
+    await dialogVisible(page)
+    await page
+      .locator('[data-action="search-input"]')
+      .fill('zzz-no-match-999')
+    const emptyText = await page
+      .waitForFunction(
+        (copy) =>
+          [...document.querySelectorAll('[role="dialog"] *')].some(
+            (el) => el.children.length === 0 && el.textContent.trim() === copy,
+          ),
+        NO_RESULTS_PT,
+        { timeout: 3000 },
+      )
+      .then(() => true)
+      .catch(() => false)
+    await page.keyboard.press('Escape')
+
+    const pass =
+      listed &&
+      firstAnchor === pillarAnchor &&
+      closed &&
+      hashOk &&
+      scrolled &&
+      emptyText
+    record(
+      'search PT: Meta+K opens, pillar term finds pillar, PT no-match copy',
+      pass,
+      `term=${JSON.stringify(ptSearchTerm)} listed=${listed} first=${firstAnchor} anchor=${pillarAnchor} jump=${closed}/${hash}/${scrolled} noMatch=${emptyText}`,
+    )
+  } finally {
+    await context.close()
+  }
+}
+
 async function main() {
   const baseUrl =
     process.env.SCREEN_BASE_URL ?? 'http://127.0.0.1:4173/resume/'
@@ -477,6 +792,8 @@ async function main() {
     await checkDesktop(browser, baseUrl)
     await checkTheme(browser, baseUrl)
     await checkPt(browser, baseUrl)
+    await checkSearch(browser, baseUrl)
+    await checkSearchPt(browser, baseUrl)
   } finally {
     await browser.close()
   }

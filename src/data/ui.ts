@@ -6,6 +6,8 @@ export type UiStrings = {
   searchOpen: string
   searchPlaceholder: string
   searchNoResults: string
+  searchResultsLabel: string
+  searchHint: string
   tocTitle: string
   outlineTitle: string
   exportLabel: string
@@ -39,6 +41,8 @@ export const ui: Record<Lang, UiStrings> = {
     searchOpen: 'Search',
     searchPlaceholder: 'Search the résumé…',
     searchNoResults: 'No results found.',
+    searchResultsLabel: 'Search results',
+    searchHint: '↑↓ navigate · Enter jump · Esc close',
     tocTitle: 'On this page',
     outlineTitle: 'Outline',
     exportLabel: 'Export PDF',
@@ -71,6 +75,8 @@ export const ui: Record<Lang, UiStrings> = {
     searchOpen: 'Buscar',
     searchPlaceholder: 'Buscar no currículo…',
     searchNoResults: 'Nenhum resultado encontrado.',
+    searchResultsLabel: 'Resultados da busca',
+    searchHint: '↑↓ navegar · Enter ir · Esc fechar',
     tocTitle: 'Nesta página',
     outlineTitle: 'Sumário',
     exportLabel: 'Exportar PDF',

@@ -155,21 +155,21 @@ git commit -m "rebuild resume as direct-reading knowledge base"
 - Consumes: `Resume`, `Lang`, `ui`, âncoras da Task 3; texto do Approach por idioma (raw imports).
 - Produces: `type SearchEntry = { anchor: string; title: string; section: string; text: string }`; `buildSearchIndex(resume: Resume, approachText: string): SearchEntry[]`; `searchEntries(entries: SearchEntry[], query: string): SearchEntry[]` (substring case-insensitive, ranking: título > seção > corpo; query vazia → []); `SearchModal({ lang, open, onClose, onJump })` com `role="dialog"`, input `data-action="search-input"`, resultados `data-action="search-result"`, Enter/↑/↓ navegam, Esc fecha, ⌘K/Ctrl+K abre de qualquer lugar.
 
-- [ ] **Step 1: Escrever os testes falhando**
+- [x] **Step 1: Escrever os testes falhando**
 
 `screen-validate.mjs`: ⌘K abre o dialog; digitar `Toptal` lista resultado com âncora `#toptal`; Enter/clique rola até a seção e fecha; `Eval publish gate` encontra Concurseria; query sem match mostra `ui.searchNoResults`; Esc fecha; busca funciona em PT (ex.: `instrumentar` ou termo PT aprovado do Approach).
 
 Run: `npm run screen:test` → FAIL.
 
-- [ ] **Step 2: Implementar busca**
+- [x] **Step 2: Implementar busca**
 
 `search.ts` puro (index derivado dos dados + Approach; sem dependência nova); `SearchModal` acessível (focus trap simples, aria-activedescendant); TopBar ganha botão que abre o modal; atalho global ⌘K/Ctrl+K.
 
-- [ ] **Step 3: Verificar**
+- [x] **Step 3: Verificar**
 
 Run: `npm run screen:test`, `npm run content:test`, `npm run lint`, `npm run build` → PASS.
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add src/lib/search.ts src/components/SearchModal.tsx src/App.tsx src/components/TopBar.tsx src/styles/screen.css scripts/screen-validate.mjs

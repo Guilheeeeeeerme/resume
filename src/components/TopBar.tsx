@@ -54,6 +54,7 @@ export function TopBar({
         data-action="open-search"
         onClick={onSearchOpen}
         aria-label={t.searchOpen}
+        aria-haspopup="dialog"
       >
         <span className="btn-icon" aria-hidden="true">
           🔍
