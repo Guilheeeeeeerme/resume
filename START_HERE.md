@@ -9,7 +9,7 @@ Atualização de conteúdo: 2026-12-31.
 - A documentação pública usa este mapa no lugar do antigo acompanhamento operacional.
 - A verificação local de 2026-12-31 passou para conteúdo, lint, build, limite de páginas e PDFs reais em A4 e US Letter, com duas páginas em cada formato.
 - O PDF Letter está arquivado em `versions/guilherme-ferreira-resume-2026-12-31.pdf`.
-- O release está preparado para revisão independente; este estado local não registra deploy nem verificação do site ao vivo.
+- O release foi revisado independentemente, integrado a `main` e publicado no GitHub Pages. O workflow `53038746854` concluiu com sucesso e o site ao vivo foi verificado em desktop e mobile em 2026-12-31.
 
 **Site público:** https://guilheeeeeeerme.github.io/resume/
 

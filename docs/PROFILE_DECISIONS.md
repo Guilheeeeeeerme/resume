@@ -62,7 +62,7 @@ Métodos lideram as competências. Referências a plugins e frameworks de workfl
 
 - As verificações locais de conteúdo, lint, build, limite de páginas e PDFs reais em A4 e US Letter passaram; cada formato tem duas páginas.
 - O PDF Letter verificado está arquivado em `versions/guilherme-ferreira-resume-2026-12-31.pdf`.
-- O release está preparado para revisão independente. Deploy e verificação do site ao vivo não são declarados neste estado local.
+- O release foi revisado independentemente, integrado a `main` e publicado no GitHub Pages. O workflow `53038746854` concluiu com sucesso e o site ao vivo foi verificado em desktop e mobile em 2026-12-31.
 - O follow-up pré-existente de auditoria da toolchain de desenvolvimento permanece aberto: `npm audit` relatou vulnerabilidades em dependências de desenvolvimento. Avaliação e upgrades pertencem a uma tarefa separada; este release não altera essas dependências.
 
 ## Limites de divulgação e atuação
