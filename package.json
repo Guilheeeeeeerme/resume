@@ -12,6 +12,7 @@
     "print:a4": "node scripts/print-validate.mjs --format=a4",
     "print:letter": "node scripts/print-validate.mjs --format=letter",
     "print:test": "node scripts/print-validate.mjs",
+    "screen:test": "node scripts/screen-validate.mjs",
     "predeploy": "npm run build",
     "deploy": "gh-pages -d dist"
   },

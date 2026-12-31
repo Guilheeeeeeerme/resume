@@ -1,4 +1,5 @@
 import { resume } from './data/resume'
+import { ui } from './data/ui'
 import { Education } from './components/Education'
 import { EngineeringApproach } from './components/EngineeringApproach'
 import { Experience } from './components/Experience'
@@ -11,10 +12,12 @@ import { Skills } from './components/Skills'
 import { Summary } from './components/Summary'
 import { ThemeToggle } from './components/ThemeToggle'
 import { JsonLd } from './components/JsonLd'
+import { useLang } from './hooks/useLang'
 import { useTheme } from './hooks/useTheme'
 
 function App() {
   const { mode, cycleMode } = useTheme()
+  const { lang, setLang } = useLang()
 
   return (
     <>
@@ -24,6 +27,17 @@ function App() {
       </a>
 
       <div className="toolbar screen-only" role="toolbar" aria-label="Résumé controls">
+        {/* Provisional language control — replaced by the TopBar in Task 3. */}
+        <button
+          type="button"
+          className="toolbar-btn"
+          data-action="set-lang"
+          onClick={() => setLang(lang === 'en' ? 'pt' : 'en')}
+          aria-label={`${ui[lang].langLabel}: ${lang === 'en' ? 'Português' : 'English'}`}
+          title={`${ui[lang].langLabel}: ${lang === 'en' ? 'Português' : 'English'}`}
+        >
+          {lang === 'en' ? 'PT' : 'EN'}
+        </button>
         <ThemeToggle mode={mode} onCycle={cycleMode} />
         <PrintButton />
         <p className="toolbar-hint">

@@ -88,21 +88,21 @@ git commit -m "add approved bilingual resume copy"
 - Consumes: `Lang`, `resumes` (Task 1).
 - Produces: `useLang(): { lang: Lang; setLang(next: Lang): void }` — resolve `?lang=` > localStorage(`resume-lang`) > `'en'`; persiste escolha; sincroniza `document.documentElement.lang` e o query param sem recarregar. `ui: Record<Lang, UiStrings>` com campos: `docTitle`, `searchOpen`, `searchPlaceholder`, `searchNoResults`, `tocTitle`, `outlineTitle`, `exportLabel`, `printHint`, `skipLink`, `sections: { overview, experience, approach, projects, skills, education }`, `footerPrintedOn`, `footerLatest`, `footerNote`, `themeLabel`, `langLabel`. `npm run screen:test` = `node scripts/screen-validate.mjs`.
 
-- [ ] **Step 1: Escrever o teste falhando de idioma/metadados**
+- [x] **Step 1: Escrever o teste falhando de idioma/metadados**
 
 Criar `scripts/screen-validate.mjs` (Playwright, padrão do `print-validate.mjs`, base `http://127.0.0.1:4173/resume/`): (a) título da aba = meta title aprovado; (b) `?lang=pt` → `document.documentElement.lang === 'pt'` e headline ainda EN; (c) trocar idioma via controle `[data-action="set-lang"]` persiste em localStorage e sobrevive a reload sem query; (d) `?lang=` inválido cai em `en`. Adicionar ao `content-validate.mjs`: `index.html` contém o title e a meta description aprovados de `resume.meta` e OG correspondente; ausência do texto antigo `AI Systems` no `<title>`. Adicionar `"screen:test": "node scripts/screen-validate.mjs"` ao package.json.
 
 Run (preview no ar): `npm run screen:test` → Expected: FAIL. Run: `npm run content:test` → FAIL (title antigo).
 
-- [ ] **Step 2: Implementar fundação**
+- [x] **Step 2: Implementar fundação**
 
 `index.html`: title/description/OG com os valores aprovados de `resume.meta` (EN). `useLang` e `ui.ts` conforme Interfaces. App: montar `useLang` e aplicar `document.lang`; renderizar um controle provisório `data-action="set-lang"` (botão simples EN/PT) para o teste comportamental — o TopBar definitivo vem na Task 3.
 
-- [ ] **Step 3: Verificar**
+- [x] **Step 3: Verificar**
 
 Run: `npm run content:test` → PASS. Run: `npm run build` → PASS. Preview no ar; `npm run screen:test` → PASS. `npm run lint` → PASS.
 
-- [ ] **Step 4: Commit**
+- [x] **Step 4: Commit**
 
 ```bash
 git add index.html src/hooks/useLang.ts src/data/ui.ts src/App.tsx scripts/screen-validate.mjs scripts/content-validate.mjs package.json

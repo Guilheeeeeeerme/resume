@@ -330,6 +330,59 @@ assertIncludes(
 )
 assertIncludes(appSource, '<EngineeringApproach />', 'App')
 
+// index.html must carry the approved EN meta values (resume.meta) verbatim.
+const indexHtmlSource = readFileSync(
+  new URL('../index.html', import.meta.url),
+  'utf8',
+)
+
+const approvedMetaTitle =
+  'Guilherme Ferreira — Software Engineer · Agent-Ready Systems'
+const approvedMetaDescription =
+  'Guilherme Ferreira — software engineer building observable, measurable, agent-ready systems through forward deployment engineering, evals, and full-stack architecture.'
+
+assertIncludes(resumeEnSource, approvedMetaTitle, 'resume.en.ts meta')
+assertIncludes(resumeEnSource, approvedMetaDescription, 'resume.en.ts meta')
+
+function metaContent(html, attribute, value) {
+  const pattern = new RegExp(
+    `<meta\\s+${attribute}="${value}"\\s+content="([^"]*)"`,
+  )
+  const match = html.match(pattern)
+  return match ? normalizeWhitespace(match[1]) : null
+}
+
+const titleMatch = indexHtmlSource.match(/<title>([\s\S]*?)<\/title>/)
+const titleText = titleMatch ? normalizeWhitespace(titleMatch[1]) : ''
+
+if (titleText !== approvedMetaTitle) {
+  failures.push(
+    `index.html <title> must equal approved meta title: ${approvedMetaTitle} (found: ${titleText || 'missing'})`,
+  )
+}
+assertExcludes(titleText, 'AI Systems', 'index.html <title>')
+
+const metaDescription = metaContent(indexHtmlSource, 'name', 'description')
+if (metaDescription !== approvedMetaDescription) {
+  failures.push(
+    `index.html meta description must equal approved meta description (found: ${metaDescription ?? 'missing'})`,
+  )
+}
+
+const ogTitle = metaContent(indexHtmlSource, 'property', 'og:title')
+if (ogTitle !== approvedMetaTitle) {
+  failures.push(
+    `index.html og:title must equal approved meta title (found: ${ogTitle ?? 'missing'})`,
+  )
+}
+
+const ogDescription = metaContent(indexHtmlSource, 'property', 'og:description')
+if (ogDescription !== approvedMetaDescription) {
+  failures.push(
+    `index.html og:description must equal approved meta description (found: ${ogDescription ?? 'missing'})`,
+  )
+}
+
 const canonicalFileMap = [
   'src/data/resume.ts',
   'docs/ENGINEERING_APPROACH.md',
