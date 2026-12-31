@@ -1,87 +1,131 @@
-import { resume } from './data/resume'
+import { useEffect, useMemo, useState } from 'react'
+import { resumes } from './data/resume'
 import { ui } from './data/ui'
-import { Education } from './components/Education'
-import { EngineeringApproach } from './components/EngineeringApproach'
-import { Experience } from './components/Experience'
-import { Header } from './components/Header'
-import { KeyAchievements } from './components/KeyAchievements'
-import { Languages } from './components/Languages'
-import { PrintButton } from './components/PrintButton'
-import { Projects } from './components/Projects'
-import { Skills } from './components/Skills'
-import { Summary } from './components/Summary'
-import { ThemeToggle } from './components/ThemeToggle'
-import { JsonLd } from './components/JsonLd'
 import { useLang } from './hooks/useLang'
 import { useTheme } from './hooks/useTheme'
+import { useScrollSpy } from './hooks/useScrollSpy'
+import { SECTION_IDS, approachPillars } from './lib/outline'
+import { JsonLd } from './components/JsonLd'
+import { TopBar } from './components/TopBar'
+import { Sidebar } from './components/Sidebar'
+import { Toc } from './components/Toc'
+import { Overview } from './components/Overview'
+import { ExperienceSection } from './components/ExperienceSection'
+import { ApproachSection } from './components/ApproachSection'
+import { ProjectsSection } from './components/ProjectsSection'
+import { SkillsSection } from './components/SkillsSection'
+import { EducationSection } from './components/EducationSection'
 
 function App() {
+  // Exactly one instance of each stateful hook; passed down via props.
   const { mode, cycleMode } = useTheme()
   const { lang, setLang } = useLang()
+  const resume = resumes[lang]
+  const t = ui[lang]
+
+  const [navOpen, setNavOpen] = useState(false)
+
+  const pillars = useMemo(() => approachPillars(lang), [lang])
+  const jobIds = useMemo(() => resume.experience.map((j) => j.id), [resume])
+  const outlineIds = useMemo(
+    () => [
+      'overview',
+      'experience',
+      ...jobIds,
+      'approach',
+      ...pillars.map((p) => p.id),
+      'projects',
+      'skills',
+      'education',
+    ],
+    [jobIds, pillars],
+  )
+  const activeId = useScrollSpy(outlineIds)
+
+  // Map a sub-item (job / pillar) to its top-level section for the TOC.
+  const activeSection = useMemo(() => {
+    if (pillars.some((p) => p.id === activeId)) return 'approach'
+    if (jobIds.includes(activeId)) return 'experience'
+    return (SECTION_IDS as readonly string[]).includes(activeId)
+      ? activeId
+      : 'overview'
+  }, [activeId, pillars, jobIds])
+
+  useEffect(() => {
+    if (!navOpen) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setNavOpen(false)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [navOpen])
+
+  // Search modal arrives in Task 4; the control is present and wired.
+  const openSearch = () => {
+    /* placeholder — Task 4 builds the ⌘K modal */
+  }
+
+  const printedOn = new Date().toLocaleDateString(
+    lang === 'pt' ? 'pt-BR' : 'en-US',
+    { month: 'short', day: 'numeric', year: 'numeric' },
+  )
 
   return (
     <>
       <JsonLd resume={resume} />
       <a className="skip-link screen-only" href="#resume-content">
-        Skip to résumé
+        {t.skipLink}
       </a>
 
-      <div className="toolbar screen-only" role="toolbar" aria-label="Résumé controls">
-        {/* Provisional language control — replaced by the TopBar in Task 3. */}
-        <button
-          type="button"
-          className="toolbar-btn"
-          data-action="set-lang"
-          onClick={() => setLang(lang === 'en' ? 'pt' : 'en')}
-          aria-label={`${ui[lang].langLabel}: ${lang === 'en' ? 'Português' : 'English'}`}
-          title={`${ui[lang].langLabel}: ${lang === 'en' ? 'Português' : 'English'}`}
-        >
-          {lang === 'en' ? 'PT' : 'EN'}
-        </button>
-        <ThemeToggle mode={mode} onCycle={cycleMode} />
-        <PrintButton />
-        <p className="toolbar-hint">
-          Print / Save as PDF supports up to two pages on A4 and US Letter.
-        </p>
-      </div>
+      <TopBar
+        lang={lang}
+        setLang={setLang}
+        mode={mode}
+        cycleMode={cycleMode}
+        onSearchOpen={openSearch}
+        onToggleNav={() => setNavOpen((open) => !open)}
+        navOpen={navOpen}
+      />
 
-      <main id="resume-content" className="resume" tabIndex={-1}>
-        <Header
-          name={resume.name}
-          headline={resume.headline}
-          contact={resume.contact}
+      <div className="shell">
+        <Sidebar
+          lang={lang}
+          activeId={activeId}
+          open={navOpen}
+          onClose={() => setNavOpen(false)}
         />
 
-        <div className="resume-columns">
-          <div className="col-main">
-            <Summary summary={resume.summary} mostAmazing={resume.mostAmazing} />
-            <Experience experience={resume.experience} />
-          </div>
+        <main id="resume-content" className="resume reading-column" tabIndex={-1}>
+          <Overview resume={resume} lang={lang} />
+          <ExperienceSection resume={resume} lang={lang} />
+          <ApproachSection lang={lang} />
+          <ProjectsSection resume={resume} lang={lang} />
+          <SkillsSection resume={resume} lang={lang} />
+          <EducationSection resume={resume} lang={lang} />
 
-          <div className="col-side">
-            <Projects projects={resume.projects} />
-            <KeyAchievements achievements={resume.keyAchievements} />
-            <Skills
-              skills={resume.skills}
-              skillsKeywords={resume.skillsKeywords}
-            />
-            <Education education={resume.education} />
-            <Languages languages={resume.languages} />
-          </div>
-        </div>
+          <footer className="resume-footer screen-only">
+            {t.footerPrintedOn} {printedOn} · {t.footerLatest}{' '}
+            <a
+              href="https://guilheeeeeeerme.github.io/resume/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              guilheeeeeeerme.github.io/resume
+            </a>{' '}
+            — {t.footerNote}
+          </footer>
+        </main>
 
-        <EngineeringApproach />
+        <Toc lang={lang} activeId={activeSection} />
+      </div>
 
-        <footer className="resume-print-footer">
-          {'Printed on '}
-          {new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
-          {' · Latest version: '}
-          <a href="https://guilheeeeeeerme.github.io/resume/" target="_blank" rel="noopener noreferrer">
-            guilheeeeeeerme.github.io/resume
-          </a>
-          {' — Online version may be more up to date'}
-        </footer>
-      </main>
+      {navOpen && (
+        <div
+          className="nav-overlay screen-only"
+          onClick={() => setNavOpen(false)}
+          aria-hidden="true"
+        />
+      )}
     </>
   )
 }

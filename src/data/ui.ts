@@ -24,6 +24,12 @@ export type UiStrings = {
   footerNote: string
   themeLabel: string
   langLabel: string
+  navToggleLabel: string
+  mostAmazingLabel: string
+  keyAchievementsTitle: string
+  languagesTitle: string
+  demoLabel: string
+  repoLabel: string
 }
 
 export const ui: Record<Lang, UiStrings> = {
@@ -51,6 +57,12 @@ export const ui: Record<Lang, UiStrings> = {
     footerNote: 'Online version may be more up to date',
     themeLabel: 'Theme',
     langLabel: 'Language',
+    navToggleLabel: 'Toggle navigation',
+    mostAmazingLabel: 'Most amazing',
+    keyAchievementsTitle: 'Key Achievements',
+    languagesTitle: 'Languages',
+    demoLabel: 'Live demo',
+    repoLabel: 'Repository',
   },
   pt: {
     docTitle: 'Currículo',
@@ -76,5 +88,11 @@ export const ui: Record<Lang, UiStrings> = {
     footerNote: 'A versão online pode estar mais atualizada',
     themeLabel: 'Tema',
     langLabel: 'Idioma',
+    navToggleLabel: 'Alternar navegação',
+    mostAmazingLabel: 'Mais impressionante',
+    keyAchievementsTitle: 'Principais conquistas',
+    languagesTitle: 'Idiomas',
+    demoLabel: 'Demo ao vivo',
+    repoLabel: 'Repositório',
   },
 }

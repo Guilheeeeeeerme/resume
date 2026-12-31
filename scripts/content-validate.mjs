@@ -17,8 +17,8 @@ const engineeringApproachSource = readOptionalSource(
 const engineeringApproachPtSource = readOptionalSource(
   '../docs/ENGINEERING_APPROACH.pt-BR.md',
 )
-const engineeringApproachComponentSource = readOptionalSource(
-  '../src/components/EngineeringApproach.tsx',
+const approachSectionSource = readOptionalSource(
+  '../src/components/ApproachSection.tsx',
 )
 const appSource = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8')
 const readmeSource = readFileSync(new URL('../README.md', import.meta.url), 'utf8')
@@ -298,37 +298,47 @@ if (!engineeringApproachPtSource) {
   }
 }
 
+// ApproachSection consumes BOTH canonical Markdowns directly (EN + PT).
 assertIncludes(
-  engineeringApproachComponentSource,
+  approachSectionSource,
   '../../docs/ENGINEERING_APPROACH.md?raw',
-  'EngineeringApproach component',
+  'ApproachSection component',
 )
 assertIncludes(
-  engineeringApproachComponentSource,
+  approachSectionSource,
+  '../../docs/ENGINEERING_APPROACH.pt-BR.md?raw',
+  'ApproachSection component',
+)
+assertIncludes(
+  approachSectionSource,
   'ReactMarkdown',
-  'EngineeringApproach component',
+  'ApproachSection component',
 )
 assertIncludes(
-  engineeringApproachComponentSource,
+  approachSectionSource,
   'className="engineering-approach screen-only"',
-  'EngineeringApproach component',
+  'ApproachSection component',
 )
 assertIncludes(
-  engineeringApproachComponentSource,
-  'aria-label="Engineering Approach"',
-  'EngineeringApproach component',
+  approachSectionSource,
+  'aria-label={ui[lang].sections.approach}',
+  'ApproachSection component',
 )
 assertIncludes(
-  engineeringApproachComponentSource,
+  approachSectionSource,
   "h1: 'h2'",
-  'EngineeringApproach component',
+  'ApproachSection component',
 )
 assertIncludes(
-  engineeringApproachComponentSource,
+  approachSectionSource,
   "h2: 'h3'",
-  'EngineeringApproach component',
+  'ApproachSection component',
 )
-assertIncludes(appSource, '<EngineeringApproach />', 'App')
+assertIncludes(appSource, '<ApproachSection', 'App')
+
+// Direct reading: no fact is screen-only anymore (Regina exchange included).
+assertExcludes(resumeEnSource, 'screenOnly: true', 'resume.en.ts')
+assertExcludes(resumePtSource, 'screenOnly: true', 'resume.pt.ts')
 
 // index.html must carry the approved EN meta values (resume.meta) verbatim.
 const indexHtmlSource = readFileSync(

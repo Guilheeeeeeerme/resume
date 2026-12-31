@@ -120,25 +120,25 @@ git commit -m "add language foundation and corrected static metadata"
 - Consumes: `useLang`, `ui`, `resumes` (Tasks 1–2); `useTheme` existente.
 - Produces: âncoras estáveis `#overview #experience #toptal #machinemetrics #creed-mariner #b2ml #rzx #saskpower #approach #projects #skills #education`; `useScrollSpy(ids: string[]): string` (IntersectionObserver); `TopBar({ lang, setLang, mode, cycleMode, onSearchOpen })` com `data-action="set-lang"`, `data-action="cycle-theme"`, `data-action="open-search"`, `data-action="export"` (export chama `window.print()`; hint de até quantas páginas forem necessárias); `Sidebar({ lang, activeId })` (drawer mobile via botão `data-action="toggle-nav"`, classe `is-open`); `Toc({ lang, activeId })`; ApproachSection importa `../../docs/ENGINEERING_APPROACH.md?raw` e `../../docs/ENGINEERING_APPROACH.pt-BR.md?raw`, seleciona por `lang`, classe `engineering-approach screen-only`, mapeamento h1→h2/h2→h3.
 
-- [ ] **Step 1: Estender os testes falhando**
+- [x] **Step 1: Estender os testes falhando**
 
 `screen-validate.mjs`: (a) **leitura direta** — sem nenhum clique, os 6 `.job` existem, cada um com todos os seus bullets (contagem = dados), extended highlights visíveis, 5 pilares do Approach visíveis, 11 grupos de skills, 3 projetos, 4 formações incl. Regina; nenhum `<details>` no DOM; (b) scroll-spy: rolar até `#projects` marca item correspondente na sidebar (`aria-current="true"`); (c) clique em item da sidebar rola até a âncora; (d) mobile 375×812: `overflowX=false`, drawer abre/fecha via `data-action="toggle-nav"`; (e) desktop 1280: sidebar e TOC visíveis; (f) tema: `data-action="cycle-theme"` alterna `data-theme` e persiste; (g) PT: todos os textos de seção traduzidos, datas PT, headline EN. `content-validate.mjs`: imports `?raw` dos dois Markdowns no componente de Approach; `<ApproachSection` no App; classes `screen-only` no Approach; ausência de `screenOnly: true` nos data files.
 
 Run: `npm run screen:test` → FAIL. Run: `npm run content:test` → FAIL.
 
-- [ ] **Step 2: Reconstruir tokens e shell**
+- [x] **Step 2: Reconstruir tokens e shell**
 
 `screen.css` reescrito com tokens da spec §7.3 (claro: #ffffff/#37352f/#787774/#e9e9e7/#fbfbfa/#f7f6f3; escuro: #191919/rgba(255,255,255,.86)/#252525/#2f2f2f), Inter, escala nome ~32px/seções ~20px/corpo 15–16px/entrelinha 1.6; grid do shell (topbar fixa, sidebar 240px, coluna de leitura ~720px, TOC 180px; <1024px sem TOC; <768px sidebar vira drawer). Skip-link, focus-visible, reduced-motion preservados. App compõe TopBar + Sidebar + main (todas as seções na ordem da spec §7.1) + Toc + footer; JsonLd por idioma.
 
-- [ ] **Step 3: Implementar seções**
+- [x] **Step 3: Implementar seções**
 
 Overview (nome, headline, chips de contato, summary, callout mostAmazing, Key Achievements compacto), ExperienceSection (6 experiências completas: header empresa/período, título, todos os highlights + extended inline, linha de tecnologias), ApproachSection (Markdown canônico por idioma), ProjectsSection (3 cards: nome, tagline, summary, links demo/repo), SkillsSection (11 grupos, Featured primeiro), EducationSection (4 formações incl. Regina + idiomas). Tudo renderizado de uma vez, sem collapses.
 
-- [ ] **Step 4: Verificar**
+- [x] **Step 4: Verificar**
 
 Run: `npm run content:test`, `npm run lint`, `npm run build` → PASS. Preview no ar; `npm run screen:test` → PASS. Inspeção visual manual (desktop/mobile × claro/escuro × EN/PT): leitura direta, scroll-spy, drawer, âncoras, sem overflow.
 
-- [ ] **Step 5: Commit**
+- [x] **Step 5: Commit**
 
 ```bash
 git add -A src scripts/content-validate.mjs scripts/screen-validate.mjs

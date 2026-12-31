@@ -9,6 +9,3 @@ import { resumePt } from './resume.pt'
  * projects → public NDA-safe demos (Made, not Did)
  */
 export const resumes: Record<Lang, Resume> = { en: resumeEn, pt: resumePt }
-
-/** Transitional alias so the current App keeps building until Task 3. */
-export const resume = resumeEn
