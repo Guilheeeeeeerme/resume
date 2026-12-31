@@ -49,29 +49,29 @@
 - Consumes: conteúdo factual atual de `src/data/resume.ts` (fonte da preservação) e spec §§7.4–7.5.
 - Produces: `type Lang = 'en' | 'pt'` (src/types/resume.ts); `resumeEn: Resume`, `resumePt: Resume`; `resumes: Record<Lang, Resume>` e `resume` (alias transitório de `resumeEn`) em `src/data/resume.ts`; documento canônico PT com os 5 pilares.
 
-- [ ] **Step 1: Redigir a copy para aprovação**
+- [x] **Step 1: Redigir a copy para aprovação**
 
 Produzir `docs/superpowers/copy-review/2026-12-31-copy-approval.md` com: (a) copy EN reescrita de todos os campos de texto (summary, mostAmazing, keyAchievements, printHighlights + extendedHighlights das 6 experiências, summaries/taglines de projetos, skills values se necessário), lado a lado com o texto atual; (b) tradução PT completa; (c) rascunho do `ENGINEERING_APPROACH.pt-BR.md` (intro + 5 pilares + workflow references, espelhando o EN); (d) checklist de preservação fato a fato (empresas, datas, capacidades, formação incl. Regina, idiomas, contatos, URLs gflab). Regras: nenhum fato/número/capacidade some; datas/local traduzidos só no PT; headline e títulos de cargo em inglês; plugins só no Approach. Copiar o review para o vault (`Projetos\Resume\docs\superpowers\copy-review\`).
 
-- [ ] **Step 2: Gate — aprovação pessoal do Gui**
+- [x] **Step 2: Gate — aprovação pessoal do Gui**
 
 Apresentar o review ao Gui e aguardar aprovação explícita (ou incorporar ajustes e reapresentar). Registrar a aprovação com data no documento. **Nenhum step seguinte começa sem o aval.**
 
-- [ ] **Step 3: Escrever a validação falhando**
+- [x] **Step 3: Escrever a validação falhando**
 
 Atualizar `scripts/content-validate.mjs`: ler `resume.en.ts` e `resume.pt.ts` (helper `entrySource(id, source)` por arquivo); manter todas as exclusões atuais aplicadas a ambos; requerer por idioma as strings exatas das Global Constraints; requerer em ambos: 6 ids de experiência, 3 nomes de projetos + URLs gflab + repoHref quizzeira, 4 formações (incl. `University of Regina`), `English`/`Fluent` e `Portuguese`/`Native` (PT: `Inglês`/`Fluente`, `Português`/`Nativo`), telefone e e-mail; palavras-chave de capacidade que devem sobreviver por projeto (EN: `bounded context`, `screened outputs`, `health-checked`, `camera ingestion`, `VLM`, `Eval publish gate`; PT: equivalentes aprovados no review); `docs/ENGINEERING_APPROACH.pt-BR.md` existe com os 5 títulos de pilar PT aprovados no review + `Elephant-Goldfish Model`, `Superpowers`, `Matt Pocock Skills`, `Obsidian`, `Slack`; plugins ausentes dos dois data files; `index.html` ainda não é checado aqui (Task 2). Manter checks de README/START_HERE/OUTSOURCING existentes.
 
 Run: `npm run content:test` → Expected: FAIL (arquivos bilíngues e doc PT não existem).
 
-- [ ] **Step 4: Implementar o conteúdo aprovado**
+- [x] **Step 4: Implementar o conteúdo aprovado**
 
 Criar `resume.en.ts`/`resume.pt.ts` com a copy aprovada (tipo `Resume` inalterado; remover `screenOnly: true` do intercâmbio — todos os fatos entram em tela e PDF; manter o campo opcional no tipo). `src/types/resume.ts`: adicionar `export type Lang = 'en' | 'pt'`. `src/data/resume.ts`: `export const resumes: Record<Lang, Resume> = { en: resumeEn, pt: resumePt }` + `export const resume = resumeEn` (transitório até Task 3). Criar `docs/ENGINEERING_APPROACH.pt-BR.md` aprovado.
 
-- [ ] **Step 5: Verificar**
+- [x] **Step 5: Verificar**
 
 Run: `npm run content:test` → PASS. Run: `npm run build` → PASS. Run: `npm run lint` → PASS.
 
-- [ ] **Step 6: Commit**
+- [x] **Step 6: Commit**
 
 ```bash
 git add docs/superpowers/plans/2026-12-31-knowledge-base-redesign.md docs/superpowers/copy-review/2026-12-31-copy-approval.md src/data/resume.en.ts src/data/resume.pt.ts src/data/resume.ts src/types/resume.ts docs/ENGINEERING_APPROACH.pt-BR.md scripts/content-validate.mjs

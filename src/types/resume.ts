@@ -1,3 +1,5 @@
+export type Lang = 'en' | 'pt'
+
 export type ContactItem = {
   label: string
   href?: string

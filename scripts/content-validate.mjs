@@ -1,11 +1,21 @@
 import { readFileSync } from 'node:fs'
 
-const resumeSource = readFileSync(
-  new URL('../src/data/resume.ts', import.meta.url),
-  'utf8',
-)
+function readOptionalSource(relativePath) {
+  try {
+    return readFileSync(new URL(relativePath, import.meta.url), 'utf8')
+  } catch (error) {
+    if (error?.code === 'ENOENT') return ''
+    throw error
+  }
+}
+
+const resumeEnSource = readOptionalSource('../src/data/resume.en.ts')
+const resumePtSource = readOptionalSource('../src/data/resume.pt.ts')
 const engineeringApproachSource = readOptionalSource(
   '../docs/ENGINEERING_APPROACH.md',
+)
+const engineeringApproachPtSource = readOptionalSource(
+  '../docs/ENGINEERING_APPROACH.pt-BR.md',
 )
 const engineeringApproachComponentSource = readOptionalSource(
   '../src/components/EngineeringApproach.tsx',
@@ -21,15 +31,6 @@ const outsourcingPlatformsSource = readFileSync(
   'utf8',
 )
 const failures = []
-
-function readOptionalSource(relativePath) {
-  try {
-    return readFileSync(new URL(relativePath, import.meta.url), 'utf8')
-  } catch (error) {
-    if (error?.code === 'ENOENT') return ''
-    throw error
-  }
-}
 
 function normalizeWhitespace(value) {
   return value.replace(/\s+/g, ' ').trim()
@@ -53,52 +54,201 @@ function assertExcludesPattern(actual, forbidden, label, description) {
   }
 }
 
-function entrySource(id) {
+function entrySource(id, source) {
   const marker = `id: '${id}'`
-  const start = resumeSource.indexOf(marker)
+  const start = source.indexOf(marker)
 
   if (start === -1) return ''
 
-  const nextEntry = resumeSource.indexOf('\n    {', start + marker.length)
-  return resumeSource.slice(start, nextEntry === -1 ? undefined : nextEntry)
+  const nextEntry = source.indexOf('\n    {', start + marker.length)
+  return source.slice(start, nextEntry === -1 ? undefined : nextEntry)
 }
 
-const requiredContent = [
-  'Software Engineer · Agent-Ready Systems',
-  'Software Engineer · FDE & AI Systems',
-  'Sep 2026 – Present',
-  'Apr 2024 – Aug 2026',
-  'https://promptdesk.gflab.dev',
-  'Concurseria',
-  'https://app.concurseria.ferredemo.dev',
-  'Software engineer with 10+ years building distributed systems across manufacturing, financial services, and real-time operations. Since 2025, I have focused on making applications observable and measurable so humans and AI agents can understand and change them safely. I build production telemetry, reproducible evals, agent harnesses, and reversible delivery workflows around existing products, using forward deployment engineering to turn ambiguous problems into measured experiments and verified improvements.',
+const experienceIds = [
+  'toptal',
+  'machinemetrics',
+  'creed-mariner',
+  'b2ml',
+  'rzx',
+  'saskpower',
 ]
 
-for (const expected of requiredContent) {
-  assertIncludes(resumeSource, expected)
-}
+const jobTitles = [
+  'Software Engineer · FDE & AI Systems',
+  'Full Stack Software Engineer',
+  'Software Engineer / Consultant',
+  'Full Stack Software Engineer / Technical Lead',
+  'Software Developer Intern',
+]
 
-assertExcludes(
-  resumeSource,
-  'Software Engineer · AI Systems & Spec-Driven Delivery',
-)
-assertExcludes(
-  entrySource('machinemetrics'),
-  'Apr 2024 – Present',
-  'MachineMetrics entry',
-)
-assertExcludes(resumeSource, '50%')
-assertExcludes(
-  entrySource('toptal'),
-  'confidential client',
-  'Toptal entry',
-)
-assertExcludes(entrySource('argus'), 'offline eval', 'Argus project entry')
-assertExcludes(
-  entrySource('argus'),
-  'verified live provider',
-  'Argus project entry',
-)
+const projectUrls = [
+  'https://promptdesk.gflab.dev',
+  'https://app.argus.gflab.dev',
+  'https://app.concurseria.gflab.dev',
+]
+
+const projectRepoUrls = [
+  'https://github.com/Guilheeeeeeerme/promptdesk',
+  'https://github.com/Guilheeeeeeerme/argus',
+  'https://github.com/Guilheeeeeeerme/quizzeira',
+]
+
+const contactStrings = [
+  '+55 35 98869-5696',
+  'tel:+5535988695696',
+  'guilhermesin2011@gmail.com',
+  'mailto:guilhermesin2011@gmail.com',
+]
+
+const workflowReferences = [
+  'Elephant-Goldfish Model',
+  'Superpowers',
+  'Matt Pocock Skills',
+  'Obsidian',
+  'Slack',
+]
+
+const languageChecks = [
+  {
+    file: 'src/data/resume.en.ts',
+    source: resumeEnSource,
+    location: 'Brazil',
+    toptalDates: 'Sep 2026 – Present',
+    machineMetricsDates: 'Apr 2024 – Aug 2026',
+    summary:
+      'Software engineer with 10+ years building distributed systems for manufacturing, financial services, and real-time operations. Since 2025, my focus is making applications observable and measurable, so both humans and AI agents can understand them and change them safely. Around existing products, I build production telemetry, reproducible evals, agent harnesses, and reversible delivery workflows. I use forward deployment engineering to turn ambiguous problems into measured experiments and verified improvements.',
+    degrees: [
+      'MBA in Software Engineering with AI',
+      "Master's Candidate — Computer Science & Technology (incomplete)",
+      'Bachelor of Information Systems',
+      'Computer Science Exchange Program',
+    ],
+    languageEntries: [
+      "name: 'English', level: 'Fluent'",
+      "name: 'Portuguese', level: 'Native'",
+    ],
+    argusCameraKeyword: 'camera ingestion',
+  },
+  {
+    file: 'src/data/resume.pt.ts',
+    source: resumePtSource,
+    location: 'Brasil',
+    toptalDates: 'Set 2026 – Atual',
+    machineMetricsDates: 'Abr 2024 – Ago 2026',
+    summary:
+      'Engenheiro de software com mais de 10 anos construindo sistemas distribuídos para manufatura, serviços financeiros e operações em tempo real. Desde 2025, meu foco é tornar aplicações observáveis e mensuráveis, para que pessoas e agentes de IA possam entendê-las e modificá-las com segurança. Ao redor de produtos existentes, construo telemetria de produção, evals reproduzíveis, harnesses de agentes e workflows de entrega reversível. Uso forward deployment engineering para transformar problemas ambíguos em experimentos medidos e melhorias verificadas.',
+    degrees: [
+      'MBA em Engenharia de Software com IA',
+      'Mestrando — Ciência da Computação e Tecnologia (incompleto)',
+      'Bacharelado em Sistemas de Informação',
+      'Programa de Intercâmbio em Ciência da Computação',
+    ],
+    languageEntries: [
+      "name: 'Inglês', level: 'Fluente'",
+      "name: 'Português', level: 'Nativo'",
+    ],
+    argusCameraKeyword: 'ingestão de câmeras',
+  },
+]
+
+for (const check of languageChecks) {
+  const { file, source } = check
+
+  if (!source) {
+    failures.push(`Missing data file: ${file}`)
+    continue
+  }
+
+  assertIncludes(source, 'Software Engineer · Agent-Ready Systems', file)
+  assertIncludes(source, check.location, file)
+  assertIncludes(source, check.toptalDates, file)
+  assertIncludes(source, check.machineMetricsDates, file)
+  assertIncludes(source, check.summary, file)
+
+  for (const title of jobTitles) {
+    assertIncludes(source, title, file)
+  }
+
+  for (const id of experienceIds) {
+    assertIncludes(source, `id: '${id}'`, file)
+  }
+
+  for (const name of ['PromptDesk', 'Argus', 'Concurseria']) {
+    assertIncludes(source, name, file)
+  }
+
+  for (const url of [...projectUrls, ...projectRepoUrls]) {
+    assertIncludes(source, url, file)
+  }
+
+  for (const degree of check.degrees) {
+    assertIncludes(source, degree, file)
+  }
+
+  assertIncludes(source, 'Faculdade Full Cycle de Tecnologia (FCTECH)', file)
+  assertIncludes(source, 'University of Regina', file)
+  const unifeiCount =
+    source.split('Federal University of Itajubá (UNIFEI)').length - 1
+  if (unifeiCount < 2) {
+    failures.push(
+      `Missing required content in ${file}: two Federal University of Itajubá (UNIFEI) entries (found ${unifeiCount})`,
+    )
+  }
+
+  for (const entry of check.languageEntries) {
+    assertIncludes(source, entry, file)
+  }
+
+  for (const value of contactStrings) {
+    assertIncludes(source, value, file)
+  }
+
+  // Capability keywords that must survive per project (review §0.4 / §6).
+  const promptdesk = entrySource('promptdesk', source)
+  for (const keyword of ['bounded context', 'screened outputs', 'health-checked']) {
+    assertIncludes(promptdesk, keyword, `${file} PromptDesk entry`)
+  }
+  const argus = entrySource('argus', source)
+  for (const keyword of [check.argusCameraKeyword, 'VLM']) {
+    assertIncludes(argus, keyword, `${file} Argus entry`)
+  }
+  assertIncludes(
+    entrySource('concurseria', source),
+    'Eval publish gate',
+    `${file} Concurseria entry`,
+  )
+
+  // All current exclusions apply to both language files.
+  assertExcludes(
+    source,
+    'Software Engineer · AI Systems & Spec-Driven Delivery',
+    file,
+  )
+  assertExcludes(source, '50%', file)
+  assertExcludesPattern(source, /\bcontract\b/i, file, 'employment-type qualifier')
+  assertExcludesPattern(source, /\bfreelance\b/i, file, 'employment-type qualifier')
+  assertExcludes(
+    entrySource('machinemetrics', source),
+    'Apr 2024 – Present',
+    `${file} MachineMetrics entry`,
+  )
+  assertExcludes(
+    entrySource('machinemetrics', source),
+    'Abr 2024 – Atual',
+    `${file} MachineMetrics entry`,
+  )
+  assertExcludes(
+    entrySource('toptal', source),
+    'confidential client',
+    `${file} Toptal entry`,
+  )
+  assertExcludes(argus, 'offline eval', `${file} Argus entry`)
+  assertExcludes(argus, 'verified live provider', `${file} Argus entry`)
+
+  for (const plugin of workflowReferences.slice(0, 3)) {
+    assertExcludes(source, plugin, file)
+  }
+}
 
 const requiredPillarHeadings = [
   'Instrument before changing',
@@ -116,20 +266,36 @@ for (const heading of requiredPillarHeadings) {
   )
 }
 
-const workflowReferences = [
-  'Elephant-Goldfish Model',
-  'Superpowers',
-  'Matt Pocock Skills',
-  'Obsidian',
-  'Slack',
-]
-
 for (const reference of workflowReferences) {
   assertIncludes(engineeringApproachSource, reference, 'engineering approach')
 }
 
-for (const plugin of workflowReferences.slice(0, 3)) {
-  assertExcludes(resumeSource, plugin, 'resume')
+const requiredPtPillarHeadings = [
+  'Instrumentar antes de mudar',
+  'Tornar a experimentação barata e reversível',
+  'Construir harnesses, não apenas prompts',
+  'Verificar de forma independente',
+  'Tornar o conhecimento do sistema durável e acessível',
+]
+
+if (!engineeringApproachPtSource) {
+  failures.push('Missing data file: docs/ENGINEERING_APPROACH.pt-BR.md')
+} else {
+  for (const heading of requiredPtPillarHeadings) {
+    assertIncludes(
+      engineeringApproachPtSource,
+      `## ${heading}`,
+      'engineering approach pt-BR',
+    )
+  }
+
+  for (const reference of workflowReferences) {
+    assertIncludes(
+      engineeringApproachPtSource,
+      reference,
+      'engineering approach pt-BR',
+    )
+  }
 }
 
 assertIncludes(
