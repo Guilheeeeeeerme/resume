@@ -76,7 +76,8 @@ Métodos lideram as competências. Referências a plugins e frameworks de workfl
 
 - As verificações locais passaram: conteúdo, lint, build, tela real (desktop/mobile × claro/escuro × EN/PT; leitura direta, scroll-spy, busca, drawer sem overflow a 375px) e PDFs reais em A4 e US Letter × EN/PT (completude dos fatos, cromo e Approach ocultos, sem overflow).
 - O PDF Letter EN verificado está arquivado em `versions/guilherme-ferreira-resume-2026-12-31-knowledge-base.pdf`.
-- Release preparado, aguardando revisão final e publicação: a integração em `main` e o deploy no GitHub Pages são controller-only, após a revisão independente da branch inteira. O site ao vivo ainda serve o release anterior (atualização de conteúdo de 2026-12-31); este redesign não foi publicado nem verificado ao vivo.
+- A branch `knowledge-base-redesign` foi revisada por tarefa e em revisão independente da branch inteira (2 defeitos de navegação encontrados e corrigidos com testes), integrada a `main` em fast-forward (`992f2b6`) e publicada no GitHub Pages. O workflow `53069332586` concluiu com sucesso e o site ao vivo foi verificado em 2026-12-31 (título aprovado, bundle idêntico ao build validado, leitura direta completa EN/PT, busca, temas, mobile sem overflow).
+- DNS de `app.argus.gflab.dev` e `app.concurseria.gflab.dev` permanece como tarefa operacional do Gui; até os registros existirem, os links de demo desses projetos não resolvem.
 - O follow-up pré-existente de auditoria da toolchain de desenvolvimento permanece aberto: `npm audit` relatou vulnerabilidades em dependências de desenvolvimento. Avaliação e upgrades pertencem a uma tarefa separada; este release não altera essas dependências.
 
 ## Limites de divulgação e atuação

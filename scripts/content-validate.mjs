@@ -454,7 +454,7 @@ const currentStateReferences = [
   'npm run content:test',
   'npm run screen:test',
   'Próximos passos',
-  'release preparado, aguardando revisão final e publicação',
+  'publicado no GitHub Pages e verificado ao vivo',
 ]
 
 for (const reference of currentStateReferences) {

@@ -2,7 +2,7 @@
 
 ## Estado público atual
 
-Redesign knowledge base (2026-12-31) — release preparado, aguardando revisão final e publicação.
+Redesign knowledge base (2026-12-31) — publicado no GitHub Pages e verificado ao vivo.
 
 - Site read-only de leitura direta: documento único bilíngue (EN/PT) renderizado de uma vez, sem conteúdo colapsado; todo o conteúdo aprovado visível sem clique.
 - Navegação auxiliar, nunca pedágio: sidebar-índice e TOC com scroll-spy, âncoras estáveis e busca ⌘K/Ctrl+K.
@@ -10,7 +10,7 @@ Redesign knowledge base (2026-12-31) — release preparado, aguardando revisão 
 - Export PDF formal e independente (`PrintDocument`, via `window.print()`), idioma segue a UI, sem limite fixo de páginas: EN com 3 páginas e PT com 4 páginas em A4 e US Letter. Todos os fatos aprovados entram (extendedHighlights, intercâmbio de Regina, summaries de projetos, Key Achievements, mostAmazing); `Engineering Approach` fica somente na web.
 - A verificação local de 2026-12-31 passou: conteúdo, lint, build, tela real (desktop/mobile × claro/escuro × EN/PT) e PDFs reais em A4 e US Letter nos dois idiomas.
 - O PDF Letter EN verificado está arquivado em `versions/guilherme-ferreira-resume-2026-12-31-knowledge-base.pdf`.
-- O site ao vivo ainda serve o release anterior (atualização de conteúdo de 2026-12-31, publicado no GitHub Pages). Este redesign ainda não foi publicado nem verificado ao vivo; a publicação acontece somente após a revisão independente da branch inteira.
+- A branch `knowledge-base-redesign` foi revisada por tarefa e em revisão independente da branch inteira (2 defeitos de navegação encontrados e corrigidos com testes), integrada a `main` em fast-forward (`992f2b6`) e publicada. O workflow `53069332586` concluiu com sucesso; o site ao vivo foi verificado em 2026-12-31: título aprovado, bundle idêntico ao build validado, leitura direta completa EN/PT, busca, temas claro/escuro e mobile sem overflow.
 
 **Site público:** https://guilheeeeeeerme.github.io/resume/
 
@@ -61,6 +61,6 @@ A paginação do PDF segue o conteúdo, sem limite fixo de páginas (hoje: EN 3,
 
 ## Próximos passos
 
-- Revisão independente da branch inteira e publicação no GitHub Pages (controller-only, após a revisão). Atualizar este documento e `docs/PROFILE_DECISIONS.md` com o estado final verificado depois da publicação.
-- DNS de `app.argus.gflab.dev` e `app.concurseria.gflab.dev`: tarefa operacional do Gui, fora deste repositório.
+- DNS de `app.argus.gflab.dev` e `app.concurseria.gflab.dev`: tarefa operacional do Gui, fora deste repositório. Até os registros existirem, os links de demo desses dois projetos não resolvem (o conteúdo usa o padrão aprovado).
 - Follow-up da toolchain de desenvolvimento: o `npm audit` de 2026-12-31 confirmou vulnerabilidades pré-existentes em dependências de desenvolvimento. Avaliar e aplicar upgrades em uma tarefa separada, com nova verificação; este release não altera essas dependências.
+- Hardening adiado da revisão final (não bloqueante): exclusões de divulgação em PT no content-validate, pin de títulos por entrada, fixtures PT/letter do print-validate, guard de pixels do canvas, consolidação do parsing de pilares, `aria-controls` com listbox vazio, escape de `<` no JsonLd.
