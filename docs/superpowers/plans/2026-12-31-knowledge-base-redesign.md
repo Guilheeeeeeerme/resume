@@ -253,4 +253,4 @@ git commit -m "prepare knowledge-base resume release"
 
 - [x] Revisão independente da branch inteira (gferreira-review) limpa; finishing workflow (gferreira-finish) integra em `main`.
 - [x] Acompanhar `Deploy to GitHub Pages` até sucesso; verificar ao vivo: leitura direta completa, EN/PT, claro/escuro, busca, âncoras, Export PDF, ausência de conteúdo privado; DNS `app.argus.gflab.dev` / `app.concurseria.gflab.dev` criado pelo Gui (item operacional — pendente, registrado em START_HERE).
-- [ ] Atualizar `START_HERE.md` / `docs/PROFILE_DECISIONS.md` / vault com o estado final verificado; commit + push; workflow documental até sucesso.
+- [x] Atualizar `START_HERE.md` / `docs/PROFILE_DECISIONS.md` / vault com o estado final verificado; commit + push; workflow documental até sucesso.
