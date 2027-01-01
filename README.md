@@ -81,7 +81,7 @@ A paginação do PDF segue o conteúdo, sem limite fixo de páginas. Não corte 
 
 1. Edite fatos em AMBOS os arquivos: `src/data/resume.en.ts` e `src/data/resume.pt.ts`, mantendo os fatos sincronizados entre idiomas (datas e localização traduzidos só no PT; headline e títulos de cargo em inglês nos dois).
 2. Copy nova (texto reescrito ou traduzido) exige aprovação pessoal do Gui antes de fixar validações/UI — gate copy-first. Registre a aprovação em `docs/superpowers/copy-review/`.
-3. `printHighlights` e `extendedHighlights` entram na tela e no PDF; não há conteúdo screen-only.
+3. `printHighlights` e `extendedHighlights` entram na tela e no PDF; não há fatos screen-only.
 4. Edite a narrativa detalhada somente em `docs/ENGINEERING_APPROACH.md` (EN) e `docs/ENGINEERING_APPROACH.pt-BR.md` (PT).
 5. Atualize decisões duráveis em `docs/PROFILE_DECISIONS.md` e mantenha em `RESUME_CLARIFICATIONS.md` apenas dúvidas publicáveis ainda abertas.
 6. Execute `npm run content:test`, `npm run lint` e `npm run build`.

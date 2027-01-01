@@ -702,6 +702,13 @@ a {
   z-index: 55;
 }
 
+/* The drawer is mobile-only; its overlay must never cover the desktop. */
+@media (min-width: 768px) {
+  .nav-overlay {
+    display: none;
+  }
+}
+
 /* ── Search modal (⌘K) ── */
 .search-overlay {
   position: fixed;

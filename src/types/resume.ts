@@ -27,7 +27,7 @@ export type EducationEntry = {
   dates?: string
   details?: string
   note?: string
-  /** Website only — omitted from Letter PDF to free sidebar space. */
+  /** Legacy optional flag — unused by current data; every fact renders on screen and in the PDF. */
   screenOnly?: boolean
 }
 
@@ -50,7 +50,7 @@ export type ProjectEntry = {
   id: string
   name: string
   tagline: string
-  /** Short public blurb for the sidebar. */
+  /** Short public blurb — rendered in the screen project cards and the formal PDF. */
   summary: string
   /** Live demo / app URL. */
   href: string

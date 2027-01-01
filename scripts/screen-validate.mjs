@@ -811,6 +811,194 @@ async function checkSearchPt(browser, baseUrl) {
   }
 }
 
+// (n) Repeat search jump: jumping to the anchor the URL already points at
+// must still scroll (hash assignment alone is a no-op when it matches).
+async function checkRepeatJump(browser, baseUrl) {
+  const context = await browser.newContext({
+    viewport: { width: 1280, height: 900 },
+  })
+  try {
+    const page = await context.newPage()
+    await page.goto(baseUrl, { waitUntil: 'networkidle' })
+    await page.waitForSelector('.job', { timeout: 10000 })
+
+    const jumpToToptal = async () => {
+      await page.click('[data-action="open-search"]')
+      await dialogVisible(page)
+      await page.locator('[data-action="search-input"]').fill('Toptal')
+      await page
+        .locator('[data-action="search-result"][data-anchor="toptal"]')
+        .waitFor({ state: 'visible', timeout: 3000 })
+      await page.keyboard.press('Enter')
+      await dialogGone(page)
+    }
+
+    await jumpToToptal()
+    const firstScrolled = await scrolledTo(page, 'toptal')
+    // Scroll far away from the target, then jump to the same anchor again.
+    await page.evaluate(() =>
+      window.scrollTo(0, document.documentElement.scrollHeight),
+    )
+    const awayOk = await page
+      .waitForFunction(
+        () => {
+          const el = document.getElementById('toptal')
+          return !!el && el.getBoundingClientRect().top < -200
+        },
+        { timeout: 5000 },
+      )
+      .then(() => true)
+      .catch(() => false)
+    await jumpToToptal()
+    const repeatScrolled = await scrolledTo(page, 'toptal')
+    const hashOk = await hashBecomes(page, '#toptal')
+    record(
+      'repeat search jump to current anchor scrolls back',
+      firstScrolled && awayOk && repeatScrolled && hashOk,
+      `first=${firstScrolled} away=${awayOk} repeat=${repeatScrolled} hash=${hashOk}`,
+    )
+  } finally {
+    await context.close()
+  }
+}
+
+// (o) Deep links land on their anchor after React mounts (native fragment
+// scroll runs before the anchors exist): ?lang=pt#anchor and plain #anchor.
+async function checkDeepLinks(browser, baseUrl) {
+  const cases = [
+    [
+      'deep link ?lang=pt#concurseria lands on anchor',
+      `${baseUrl}?lang=pt#concurseria`,
+      'concurseria',
+      'pt',
+    ],
+    ['deep link #toptal lands on anchor', `${baseUrl}#toptal`, 'toptal', 'en'],
+  ]
+  for (const [label, url, anchor, lang] of cases) {
+    const context = await browser.newContext()
+    try {
+      const page = await context.newPage()
+      await page.goto(url, { waitUntil: 'networkidle' })
+      await page.waitForSelector('.job', { timeout: 10000 })
+      const langOk = await waitForLang(page, lang)
+      const landed = await scrolledTo(page, anchor)
+      record(label, langOk && landed, `lang=${langOk} landed=${landed}`)
+    } finally {
+      await context.close()
+    }
+  }
+}
+
+// (p) Language switch: an EN pillar hash with no PT counterpart is cleared
+// (?lang kept); a language-neutral anchor survives and stays landed.
+async function checkLangSwitchHash(browser, baseUrl) {
+  const context = await browser.newContext({
+    viewport: { width: 1280, height: 900 },
+  })
+  try {
+    const page = await context.newPage()
+    await page.goto(baseUrl, { waitUntil: 'networkidle' })
+    await page.waitForSelector('.job', { timeout: 10000 })
+    const pillarAnchor = await page.evaluate((heading) => {
+      const h3 = [...document.querySelectorAll('.engineering-approach h3')].find(
+        (h) => h.textContent.trim() === heading,
+      )
+      return h3?.id ?? ''
+    }, expected.pillars[0])
+    if (!pillarAnchor) {
+      record(
+        'language switch clears stale pillar hash, keeps neutral anchor',
+        false,
+        'EN pillar anchor not found',
+      )
+      return
+    }
+    await page.click(`.sidebar a[href="#${pillarAnchor}"]`)
+    await scrolledTo(page, pillarAnchor)
+    await page.click('[data-action="set-lang"]')
+    const ptOk = await waitForLang(page, 'pt')
+    const cleared = await page
+      .waitForFunction(() => window.location.hash === '', { timeout: 5000 })
+      .then(() => true)
+      .catch(() => false)
+    const queryKept = new URL(page.url()).searchParams.get('lang') === 'pt'
+
+    // A language-neutral anchor survives the switch and re-lands.
+    await page.click('.sidebar a[href="#toptal"]')
+    await scrolledTo(page, 'toptal')
+    await page.click('[data-action="set-lang"]')
+    const enOk = await waitForLang(page, 'en')
+    const kept = await hashBecomes(page, '#toptal')
+    const relanded = await scrolledTo(page, 'toptal')
+    record(
+      'language switch clears stale pillar hash, keeps neutral anchor',
+      ptOk && cleared && queryKept && enOk && kept && relanded,
+      `pillar=${pillarAnchor} pt=${ptOk} cleared=${cleared} queryKept=${queryKept} en=${enOk} kept=${kept} relanded=${relanded}`,
+    )
+  } finally {
+    await context.close()
+  }
+}
+
+// (q) Mobile → desktop resize closes the drawer and removes the dim overlay;
+// Escape still closes the drawer on mobile; desktop stays clickable.
+async function checkDrawerBreakpoint(browser, baseUrl) {
+  const context = await browser.newContext({
+    viewport: { width: 375, height: 812 },
+  })
+  try {
+    const page = await context.newPage()
+    await page.goto(baseUrl, { waitUntil: 'networkidle' })
+    await page.waitForSelector('.job', { timeout: 10000 })
+    const toggle = page.locator('[data-action="toggle-nav"]')
+    const drawerOpen = () =>
+      page
+        .waitForFunction(
+          () => document.querySelector('.sidebar')?.classList.contains('is-open'),
+          { timeout: 5000 },
+        )
+        .then(() => true)
+        .catch(() => false)
+    const drawerClosed = () =>
+      page
+        .waitForFunction(
+          () =>
+            !document.querySelector('.sidebar')?.classList.contains('is-open'),
+          { timeout: 5000 },
+        )
+        .then(() => true)
+        .catch(() => false)
+
+    await toggle.click()
+    const opened = await drawerOpen()
+    await page.keyboard.press('Escape')
+    const escClosed = await drawerClosed()
+    await toggle.click()
+    const reopened = await drawerOpen()
+    await page.setViewportSize({ width: 1280, height: 900 })
+    const closedOnDesktop = await drawerClosed()
+    const overlayGone = await page.evaluate(() => {
+      const overlay = document.querySelector('.nav-overlay')
+      return !overlay || getComputedStyle(overlay).display === 'none'
+    })
+    // If a stale overlay intercepted clicks, this actionability check fails.
+    const clickOk = await page
+      .locator('[data-action="open-search"]')
+      .click({ timeout: 5000 })
+      .then(() => true)
+      .catch(() => false)
+    const searchOpened = clickOk && (await dialogVisible(page))
+    await page.keyboard.press('Escape')
+    record(
+      'drawer closes on mobile→desktop resize, overlay gone, Escape intact',
+      opened && escClosed && reopened && closedOnDesktop && overlayGone && searchOpened,
+      `opened=${opened} esc=${escClosed} reopened=${reopened} closedOnDesktop=${closedOnDesktop} overlayGone=${overlayGone} clickOk=${clickOk}`,
+    )
+  } finally {
+    await context.close()
+  }
+}
+
 async function main() {
   const baseUrl =
     process.env.SCREEN_BASE_URL ?? 'http://127.0.0.1:4173/resume/'
@@ -830,6 +1018,10 @@ async function main() {
     await checkPt(browser, baseUrl)
     await checkSearch(browser, baseUrl)
     await checkSearchPt(browser, baseUrl)
+    await checkRepeatJump(browser, baseUrl)
+    await checkDeepLinks(browser, baseUrl)
+    await checkLangSwitchHash(browser, baseUrl)
+    await checkDrawerBreakpoint(browser, baseUrl)
   } finally {
     await browser.close()
   }

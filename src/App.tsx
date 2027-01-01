@@ -71,12 +71,51 @@ function App() {
         .querySelector<HTMLElement>('#sidebar .outline-item')
         ?.focus()
     } else if (prevNavOpen.current) {
-      document
-        .querySelector<HTMLElement>('[data-action="toggle-nav"]')
-        ?.focus()
+      const toggle = document.querySelector<HTMLElement>(
+        '[data-action="toggle-nav"]',
+      )
+      // The toggle is display:none at desktop widths; focusing a hidden
+      // element is a no-op, so leave focus where it is in that case.
+      if (toggle && toggle.offsetParent !== null) toggle.focus()
     }
     prevNavOpen.current = navOpen
   }, [navOpen])
+
+  // The drawer is mobile-only: crossing to the desktop breakpoint closes it
+  // so the dim overlay never persists over the desktop layout.
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 768px)')
+    const onChange = (e: MediaQueryListEvent) => {
+      if (e.matches) setNavOpen(false)
+    }
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [])
+
+  // Deep links (spec §7.2): native fragment scroll runs before React mounts
+  // the anchors, so land on location.hash after mount — and again after a
+  // language switch, where pillar slugs are language-specific. An anchor
+  // that does not exist in the active language is cleared (?lang= is kept).
+  useEffect(() => {
+    const raw = window.location.hash.slice(1)
+    if (!raw) return
+    let anchor = raw
+    try {
+      anchor = decodeURIComponent(raw)
+    } catch {
+      /* keep the raw fragment */
+    }
+    const target = document.getElementById(anchor)
+    if (!target) {
+      const url = new URL(window.location.href)
+      url.hash = ''
+      window.history.replaceState(null, '', url.toString())
+      return
+    }
+    // Instant landing: a deep link should open at its section, not animate
+    // from the page top. (In-page navigation stays CSS-smooth.)
+    target.scrollIntoView({ behavior: 'instant' })
+  }, [lang])
 
   // ⌘K / Ctrl+K opens search from anywhere.
   useEffect(() => {
@@ -97,7 +136,11 @@ function App() {
     setSearchOpen(false)
     setNavOpen(false)
     window.setTimeout(() => {
+      // Assigning a hash that already equals the target is a browser no-op
+      // (no scroll), so a repeat jump to the current anchor scrolls explicitly.
+      const repeated = window.location.hash === `#${anchor}`
       window.location.hash = anchor
+      if (repeated) document.getElementById(anchor)?.scrollIntoView()
     }, 0)
   }
 
