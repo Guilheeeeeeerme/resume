@@ -431,7 +431,10 @@ if (ogDescription !== approvedMetaDescription) {
 
 const canonicalFileMap = [
   'src/data/resume.ts',
+  'src/data/resume.en.ts',
+  'src/data/resume.pt.ts',
   'docs/ENGINEERING_APPROACH.md',
+  'docs/ENGINEERING_APPROACH.pt-BR.md',
   'docs/PROFILE_DECISIONS.md',
   'START_HERE.md',
   'RESUME_CLARIFICATIONS.md',
@@ -449,7 +452,9 @@ const currentStateReferences = [
   'docs/PROFILE_DECISIONS.md',
   'docs/ENGINEERING_APPROACH.md',
   'npm run content:test',
-  'Próxima sessão de design visual',
+  'npm run screen:test',
+  'Próximos passos',
+  'release preparado, aguardando revisão final e publicação',
 ]
 
 for (const reference of currentStateReferences) {

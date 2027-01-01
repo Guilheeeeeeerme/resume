@@ -222,30 +222,30 @@ git commit -m "add formal independent print document"
 **Interfaces:**
 - Consumes: tudo anterior. Produz: release preparado para revisão independente da branch inteira; deployment é controller-only após a revisão.
 
-- [ ] **Step 1: Verificação limpa**
+- [x] **Step 1: Verificação limpa**
 
 Run em ordem: `npm ci`, `npm run content:test`, `npm run lint`, `npm run build`, `node --test scripts/print-page-count.test.mjs` → todos PASS.
 
-- [ ] **Step 2: PDFs + tela reais**
+- [x] **Step 2: PDFs + tela reais**
 
 Preview no ar; `npm run print:a4`, `npm run print:letter`, `npm run screen:test` → PASS. Inspeção visual final desktop/mobile × claro/escuro × EN/PT + os 4 PDFs.
 
-- [ ] **Step 3: Arquivar PDF e atualizar estado público**
+- [x] **Step 3: Arquivar PDF e atualizar estado público**
 
 Copiar `print-output/resume-letter-en.pdf` para `versions/guilherme-ferreira-resume-2026-12-31-knowledge-base.pdf`. Atualizar `START_HERE.md` (estado do redesign, mapa de fontes incl. `resume.en/pt.ts`, `ENGINEERING_APPROACH.pt-BR.md`, comandos `screen:test`, próximos passos), `docs/PROFILE_DECISIONS.md` (decisões duráveis novas: bilíngue, leitura direta, PDF sem limite, datas PT), `README.md` (manutenção bilíngue, gate de copy). Sem contexto privado; sem claim de deployment não ocorrido. Atualizar refs de estado no content-validate se necessário.
 
-- [ ] **Step 4: Scan de divulgação + diff**
+- [x] **Step 4: Scan de divulgação + diff**
 
 `npm run content:test`; scan de todos os arquivos públicos trackados por termos privados fornecidos somente do vault (não escrever os termos em scripts/plans/histórico). `git diff --check` + revisão do diff completo: sem vazamento, sem métricas não aprovadas, sem mudança de LinkedIn, sem modificação não relacionada.
 
-- [ ] **Step 5: Commit do release**
+- [x] **Step 5: Commit do release**
 
 ```bash
 git add docs/superpowers/plans/2026-12-31-knowledge-base-redesign.md versions/guilherme-ferreira-resume-2026-12-31-knowledge-base.pdf START_HERE.md docs/PROFILE_DECISIONS.md README.md scripts/content-validate.mjs
 git commit -m "prepare knowledge-base resume release"
 ```
 
-- [ ] **Step 6: Prontidão para revisão final**
+- [x] **Step 6: Prontidão para revisão final**
 
 `git status --short` → sem mudanças trackadas pendentes; `print-output/` ignorado. Reportar commit, evidências de teste e preocupações ao controller. **Não push/deploy** — o controller publica somente após a revisão independente da branch inteira e o fluxo de finishing.
 

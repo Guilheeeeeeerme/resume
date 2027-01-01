@@ -12,11 +12,14 @@ A tecnologia sustenta essa tese; métodos de instrumentação, experimentação,
 
 ## Identidade e idioma
 
-- Headline: `Software Engineer · Agent-Ready Systems`.
-- Localização pública: `Brazil`.
-- Site e PDF: inglês.
+- Headline: `Software Engineer · Agent-Ready Systems` (inglês nos dois idiomas).
+- Site e PDF bilíngues: EN e PT, com tradução completa da UI e do conteúdo.
+- Localização pública: `Brazil` (EN) / `Brasil` (PT).
+- Datas EN verbatim: `Sep 2026 – Present` (Toptal) e `Apr 2024 – Aug 2026` (MachineMetrics). Datas PT aprovadas pelo Gui: `Set 2026 – Atual` e `Abr 2024 – Ago 2026`.
+- Títulos de cargo em inglês nos dois idiomas.
 - Decisões duráveis e documentação de processo: pt-BR.
 - Os canais de contato existentes são preservados.
+- URLs de demo aprovadas: `https://promptdesk.gflab.dev`, `https://app.argus.gflab.dev`, `https://app.concurseria.gflab.dev` (o DNS é tarefa operacional do Gui); repositórios inalterados, incluindo `Guilheeeeeeerme/quizzeira` para Concurseria.
 
 ## Experiência e evidências
 
@@ -27,9 +30,16 @@ A tecnologia sustenta essa tese; métodos de instrumentação, experimentação,
 - Resultados recentes de uploads, editor e avaliação de modelos permanecem qualitativos, sem métricas não confirmadas.
 - Argus é descrito somente pelas capacidades públicas confirmadas: ingestão de câmeras, processamento VLM e interfaces para operadores. Capacidades não verificadas não devem ser inferidas.
 
+## Leitura direta, navegação e temas
+
+- Documento único de leitura direta: todo o conteúdo aprovado visível sem clique; nada colapsado por padrão.
+- Navegação é auxiliar, nunca pedágio: sidebar-índice e TOC com scroll-spy, âncoras estáveis e busca ⌘K/Ctrl+K.
+- Temas claro, escuro e do sistema (Notion neutral), com escolha persistida; idioma via `?lang=` compartilhável e persistido.
+- Copy nova exige gate de aprovação pessoal do Gui antes de fixar validações/UI (copy-first). A aprovação de 2026-12-31 está registrada em `docs/superpowers/copy-review/2026-12-31-copy-approval.md`.
+
 ## Engineering Approach e competências
 
-`docs/ENGINEERING_APPROACH.md` é a narrativa pública detalhada e é consumida diretamente pelo site. Seus cinco pilares são:
+`docs/ENGINEERING_APPROACH.md` (EN) e `docs/ENGINEERING_APPROACH.pt-BR.md` (PT) são as narrativas públicas detalhadas canônicas, consumidas diretamente pelo site via import `?raw` + ReactMarkdown, sem copy duplicada em TypeScript. Os cinco pilares são:
 
 1. Instrument before changing.
 2. Make experimentation cheap and reversible.
@@ -43,8 +53,11 @@ Métodos lideram as competências. Referências a plugins e frameworks de workfl
 
 | Arquivo | Responsabilidade |
 | --- | --- |
-| `src/data/resume.ts` | Fatos renderizados no site e no PDF. |
-| `docs/ENGINEERING_APPROACH.md` | Narrativa detalhada consumida diretamente pelo site. |
+| `src/data/resume.ts` | Agregador bilíngue `resumes: Record<Lang, Resume>` consumido pelo site e pelo PDF. |
+| `src/data/resume.en.ts` | Dados factuais EN renderizados no site e no PDF. |
+| `src/data/resume.pt.ts` | Dados factuais PT renderizados no site e no PDF. |
+| `docs/ENGINEERING_APPROACH.md` | Narrativa detalhada canônica EN, consumida diretamente pelo site. |
+| `docs/ENGINEERING_APPROACH.pt-BR.md` | Narrativa detalhada canônica PT, consumida diretamente pelo site. |
 | `docs/PROFILE_DECISIONS.md` | Decisões duráveis e limites de divulgação. |
 | `START_HERE.md` | Estado público atual, mapa das fontes e verificação. |
 | `RESUME_CLARIFICATIONS.md` | Dúvidas factuais publicáveis ainda abertas. |
@@ -53,16 +66,17 @@ Métodos lideram as competências. Referências a plugins e frameworks de workfl
 
 ## Impressão e apresentação
 
-- `Engineering Approach` e `extendedHighlights` permanecem somente na versão web.
-- PDFs em A4 e US Letter podem ter uma ou duas páginas legíveis.
-- Fatos não são removidos e a tipografia não é reduzida apenas para forçar uma página.
-- O refinamento visual amplo pertence a uma sessão futura de design.
+- PDF formal independente (`PrintDocument`), uma coluna, idioma segue a UI, acionado pelo Export PDF (`window.print()`).
+- Sem limite fixo de páginas: a paginação segue o conteúdo. Verificado em 2026-12-31: EN com 3 páginas e PT com 4 páginas, em A4 e US Letter.
+- Todos os fatos aprovados entram no PDF: `extendedHighlights`, intercâmbio de Regina, summaries de projetos, Key Achievements e `mostAmazing`.
+- `Engineering Approach` e o cromo de tela permanecem somente na versão web.
+- Fatos não são removidos e a tipografia não é reduzida apenas para forçar páginas.
 
-## Estado do release em 2026-12-31
+## Estado do release em 2026-12-31 (redesign knowledge base)
 
-- As verificações locais de conteúdo, lint, build, limite de páginas e PDFs reais em A4 e US Letter passaram; cada formato tem duas páginas.
-- O PDF Letter verificado está arquivado em `versions/guilherme-ferreira-resume-2026-12-31.pdf`.
-- O release foi revisado independentemente, integrado a `main` e publicado no GitHub Pages. O workflow `53038746854` concluiu com sucesso e o site ao vivo foi verificado em desktop e mobile em 2026-12-31.
+- As verificações locais passaram: conteúdo, lint, build, tela real (desktop/mobile × claro/escuro × EN/PT; leitura direta, scroll-spy, busca, drawer sem overflow a 375px) e PDFs reais em A4 e US Letter × EN/PT (completude dos fatos, cromo e Approach ocultos, sem overflow).
+- O PDF Letter EN verificado está arquivado em `versions/guilherme-ferreira-resume-2026-12-31-knowledge-base.pdf`.
+- Release preparado, aguardando revisão final e publicação: a integração em `main` e o deploy no GitHub Pages são controller-only, após a revisão independente da branch inteira. O site ao vivo ainda serve o release anterior (atualização de conteúdo de 2026-12-31); este redesign não foi publicado nem verificado ao vivo.
 - O follow-up pré-existente de auditoria da toolchain de desenvolvimento permanece aberto: `npm audit` relatou vulnerabilidades em dependências de desenvolvimento. Avaliação e upgrades pertencem a uma tarefa separada; este release não altera essas dependências.
 
 ## Limites de divulgação e atuação

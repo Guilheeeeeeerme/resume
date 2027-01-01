@@ -1,7 +1,7 @@
 # Copy bilíngue para aprovação — knowledge-base resume (2026-12-31)
 
 **Status:** APROVADO PELO GUI em 2026-12-31 (Task 1, Step 2 — gate copy-first cumprido; seguir para Steps 3–6).
-**Escopo deste documento:** Step 1 apenas. Nenhum arquivo de dados, validador ou UI foi alterado. Nada foi commitado.
+**Escopo deste documento:** Step 1 apenas. Nenhum arquivo de dados, validador ou UI foi alterado nesta etapa. Aprovação registrada no §11; este documento foi commitado na Task 1.
 
 Fontes: `src/data/resume.ts` (conteúdo factual atual), spec `docs/superpowers/specs/2026-12-31-knowledge-base-redesign-design.md` (§§7.4–7.5, Global Constraints), `docs/ENGINEERING_APPROACH.md` (canônico EN, inalterado).
 

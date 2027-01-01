@@ -28,7 +28,10 @@
   [data-theme='light'],
   [data-theme='dark'],
   html {
-    color-scheme: light;
+    /* !important beats the inline color-scheme set by index.html; without it
+       Chromium paints the PDF canvas with the dark default (#121212) and the
+       page margins print dark when the user exports from dark mode. */
+    color-scheme: light !important;
   }
 
   html,
